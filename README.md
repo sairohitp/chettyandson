@@ -45,6 +45,10 @@ Live quotes need a Twelve Data API key. Copy `.dev.vars.example` to `.dev.vars` 
 
 Twelve Data's free plan is licensed for personal and internal use. A public site that displays its data needs a plan that permits it.
 
+### Static copy for GitHub Pages
+
+`make pages` builds a pre-rendered copy into `_pages/` for https://sairohitp.github.io/chettyandson/. It has no server, so forms are switched off, live quotes are not shown and search runs in the browser. `make deploy-pages` builds it and commits it to the `gh-pages` branch. GitHub Pages must be set to serve that branch (Settings, Pages). A GitHub Pages site is public on the internet even when the repository is private.
+
 ### Project structure
 
 | Path | Contents |

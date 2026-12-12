@@ -183,7 +183,8 @@ export const companyDocs: Record<string, Doc> = {
       {
         title: "This website",
         blocks: [
-          "This site is rendered on the server with React Router and runs on Cloudflare Workers. Form submissions are stored in a Cloudflare D1 database, and market quotes are fetched from Twelve Data and cached for up to 15 minutes. It sets no cookies and runs no analytics. To report a problem, see [Report a Security Concern](/security).",
+          "The full version of this site is rendered on the server with React Router and runs on Cloudflare Workers. Form submissions are stored in a Cloudflare D1 database, and market quotes are fetched from Twelve Data and cached for up to 15 minutes. It sets no cookies and runs no analytics.",
+          "A static copy, pre-rendered from the same code at build time, is published on GitHub Pages. It has every page and a search that runs in the browser, but no working forms and no live quotes, because there is no server behind it. To report a problem, see [Report a Security Concern](/security).",
         ],
       },
     ],

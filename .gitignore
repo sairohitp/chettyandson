@@ -2,6 +2,7 @@ node_modules/
 dist/
 build/
 _site/
+_pages/
 .react-router/
 .wrangler/
 .mf/

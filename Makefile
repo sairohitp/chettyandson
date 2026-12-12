@@ -1,4 +1,4 @@
-.PHONY: site serve test docker
+.PHONY: site serve test docker pages deploy-pages
 
 site:
 	python3 scripts/build_site.py --out _site
@@ -11,3 +11,9 @@ test:
 
 docker:
 	docker build -t project-page . && docker run --rm -p 8080:80 project-page
+
+pages:
+	./scripts/build_pages.sh
+
+deploy-pages:
+	./scripts/deploy_pages.sh

@@ -1,11 +1,18 @@
 import { type RouteConfig, index, route } from "@react-router/dev/routes";
 
+// This file is read by the build in Node; the app's tsconfig has browser and Workers types only.
+declare const process: { env: Record<string, string | undefined> };
+
+/** The GitHub Pages build has no server: forms render without their action, search runs in the browser. */
+const STATIC_SITE = process.env.VITE_STATIC_SITE === "true";
+const form = (path: string) => route(path, STATIC_SITE ? `pages/${path.split("/").pop()}.tsx` : `routes/${path.split("/").pop()}.tsx`);
+
 /** A plain content page from app/content/docs, rendered by routes/doc.tsx. Each needs a unique route id. */
 const doc = (path: string) => route(path, "routes/doc.tsx", { id: `doc/${path}` });
 
 export default [
   index("routes/home.tsx"),
-  route("search", "routes/search.tsx"),
+  route("search", STATIC_SITE ? "routes/search-static.tsx" : "routes/search.tsx"),
 
   // Company and global presence
   doc("about"),
@@ -17,7 +24,7 @@ export default [
   doc("concierge"),
   doc("media"),
   doc("careers"),
-  route("contact", "routes/contact.tsx"),
+  form("contact"),
   doc("offices"),
   doc("exchange-access"),
   doc("regions/:region"),
@@ -41,7 +48,7 @@ export default [
   doc("investors/annual-meeting"),
   doc("investors/stock"),
   route("investors/nav-dividends", "routes/nav-dividends.tsx"),
-  route("investors/subscribe", "routes/subscribe.tsx"),
+  form("investors/subscribe"),
 
   // Markets
   doc("markets"),
@@ -68,13 +75,14 @@ export default [
   // Footer pages
   doc("legal/:slug"),
   route("sitemap", "routes/sitemap.tsx"),
-  route("feedback", "routes/feedback.tsx"),
-  route("security", "routes/security.tsx"),
+  form("feedback"),
+  form("security"),
   doc("settings"),
 
   // Machine-readable
   route("sitemap.xml", "routes/sitemap-xml.ts"),
-  route("robots.txt", "routes/robots-txt.ts"),
+  // robots.txt only works at a domain root, which a GitHub Pages project site is not.
+  ...(STATIC_SITE ? [] : [route("robots.txt", "routes/robots-txt.ts")]),
 
-  route("*", "routes/not-found.tsx"),
+  route("*", STATIC_SITE ? "routes/not-found-static.tsx" : "routes/not-found.tsx"),
 ] satisfies RouteConfig;

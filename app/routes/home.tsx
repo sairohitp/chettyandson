@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { ArticleList } from "~/components/ArticleList";
 import { MarketBoard } from "~/components/MarketBoard";
 import { LinkList, Section, TextLink } from "~/components/ui";
@@ -9,6 +9,8 @@ import { letters } from "~/content/letters";
 import { formatDate } from "~/lib/format";
 import { getCity } from "~/lib/markets";
 import { PAGES, pageMeta } from "~/lib/site";
+import { STATIC_SITE } from "~/lib/target";
+import type { MarketResult } from "~/lib/quotes";
 import { getMarket } from "~/server/market.server";
 import type { Route } from "./+types/home";
 
@@ -16,8 +18,11 @@ export const meta = () => pageMeta(PAGES.home);
 
 export function loader({ request }: Route.LoaderArgs) {
   const city = getCity(new URL(request.url).searchParams.get("city"));
-  // Not awaited: the page streams while quotes load.
-  return { cityId: city.id, now: Date.now(), market: getMarket(city) };
+  // Not awaited: the page streams while quotes load. The static build has no server to fetch quotes.
+  const market: Promise<MarketResult> = STATIC_SITE
+    ? Promise.resolve({ state: "unconfigured", quotes: [], missing: city.instruments, fetchedAt: null })
+    : getMarket(city);
+  return { now: Date.now(), market };
 }
 
 const NOTICES = [
@@ -27,7 +32,9 @@ const NOTICES = [
 ];
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const city = getCity(loaderData.cityId);
+  // Read from the address bar so the choice also works on the static copy, where loader data is fixed at build time.
+  const [params] = useSearchParams();
+  const city = getCity(params.get("city"));
   const letter = letters[0];
   const excerpt = letter.sections[0].paragraphs[1];
 

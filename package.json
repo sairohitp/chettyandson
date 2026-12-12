@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "react-router dev",
     "build": "react-router build",
+    "build:pages": "VITE_STATIC_SITE=true react-router build",
     "preview": "npm run build && vite preview",
     "deploy": "npm run build && wrangler d1 migrations apply DB --remote && wrangler deploy",
     "typecheck": "wrangler types && react-router typegen && tsc -b",

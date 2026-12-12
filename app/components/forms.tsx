@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useNavigation } from "react-router";
+import { STATIC_SITE } from "~/lib/target";
 import { HONEYPOT } from "~/lib/topics";
 
 const control = "mt-1 block w-full border border-rule-strong bg-white px-3 text-base text-ink aria-invalid:border-down";
@@ -69,6 +70,18 @@ export function Honeypot() {
 export function Submit({ children, pendingLabel = "Sending" }: { children: ReactNode; pendingLabel?: string }) {
   const navigation = useNavigation();
   const pending = navigation.state === "submitting";
+  if (STATIC_SITE) {
+    return (
+      <div className="space-y-3">
+        <p className="border border-rule bg-wash px-4 py-3 text-sm leading-relaxed">
+          Forms are switched off on this static copy of the site, which is hosted on GitHub Pages and has no server to receive messages.
+        </p>
+        <button type="submit" disabled className="inline-flex min-h-11 w-full items-center justify-center bg-accent px-6 font-semibold text-white opacity-50 sm:w-auto">
+          {children}
+        </button>
+      </div>
+    );
+  }
   return (
     <button
       type="submit"

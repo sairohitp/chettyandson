@@ -6,7 +6,7 @@ import { Header } from "./components/Header";
 import { PageHeader, TextLink } from "./components/ui";
 import "./app.css";
 
-export const links: Route.LinksFunction = () => [{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }];
+export const links: Route.LinksFunction = () => [{ rel: "icon", href: `${import.meta.env.BASE_URL}favicon.svg`, type: "image/svg+xml" }];
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -29,6 +29,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </body>
     </html>
   );
+}
+
+/** Shown in the GitHub Pages 404.html while the browser works out which page to render. */
+export function HydrateFallback() {
+  return null;
 }
 
 export default function App() {

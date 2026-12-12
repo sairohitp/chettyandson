@@ -1,6 +1,6 @@
-import { PAGES, type Page } from "~/lib/site";
+import { PAGES, type Page } from "../lib/site";
 
-export { formatDate } from "~/lib/format";
+export { formatDate } from "../lib/format";
 
 export type Category = { slug: string; page: Page };
 

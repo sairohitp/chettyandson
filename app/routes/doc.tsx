@@ -7,7 +7,11 @@ import type { Route } from "./+types/doc";
 
 /** Serves every plain content page. The page is chosen by its path, so one module covers many routes. */
 export function loader({ request }: Route.LoaderArgs) {
-  const path = new URL(request.url).pathname.replace(/\/+$/, "") || "/";
+  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+  let path = new URL(request.url).pathname;
+  if (base && path.startsWith(base)) path = path.slice(base.length);
+  // Client-side navigations fetch "<path>.data"; the loader can see that suffix.
+  path = path.replace(/\.data$/, "").replace(/\/+$/, "") || "/";
   const doc = DOCS[path];
   const page = pageByPath(path);
   if (!doc || !page) throw data(null, { status: 404, statusText: "Not Found" });

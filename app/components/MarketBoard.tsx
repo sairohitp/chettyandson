@@ -3,6 +3,7 @@ import { Await, Link } from "react-router";
 import { CITIES, cityStatus, type City } from "~/lib/markets";
 import { decimalsFor, type MarketResult } from "~/lib/quotes";
 import { formatNumber, formatPercent, formatSigned } from "~/lib/format";
+import { STATIC_SITE } from "~/lib/target";
 import { TextLink } from "./ui";
 
 /** Current time, refreshed every 15 seconds after hydration. The server renders its own time first. */
@@ -103,7 +104,13 @@ const fmtTime = (ms: number, timeZone: string) =>
 
 function Quotes({ result, city }: { result: MarketResult; city: City }) {
   if (result.state === "unconfigured") {
-    return <p className="leading-relaxed text-muted">Live quotes are not configured on this deployment. Add a Twelve Data API key to enable them.</p>;
+    return (
+      <p className="leading-relaxed text-muted">
+        {STATIC_SITE
+          ? "Live quotes need a server to fetch them, so they are not shown on this static copy of the site hosted on GitHub Pages."
+          : "Live quotes are not configured on this deployment. Add a Twelve Data API key to enable them."}
+      </p>
+    );
   }
   if (result.state === "unavailable" || result.quotes.length === 0) {
     return <p className="leading-relaxed text-muted">Quotes are unavailable right now. We show prices only when the provider supplies them, so please try again later.</p>;

@@ -55,6 +55,7 @@ export const legalDocs: Record<string, Doc> = {
         blocks: [
           "Submissions are stored in a Cloudflare D1 database. An automated job runs each day and deletes form submissions more than 12 months old. Subscriptions are kept until you remove them in the Subscription Center.",
           "Cloudflare, which hosts the site, processes technical data such as IP addresses to deliver and protect it, and keeps short-lived request logs. Its handling of that data is described in [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/).",
+          "A static copy of this site is also published on GitHub Pages. That copy has no working forms, so it stores nothing you type. GitHub, which hosts it, processes technical data such as IP addresses as described in the [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).",
         ],
       },
       {
