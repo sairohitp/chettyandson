@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-ssr/
 _site/
 .DS_Store
 __pycache__/
@@ -7,3 +8,5 @@ __pycache__/
 .idea/
 xcuserdata/
 .env
+*.local
+*.log

@@ -40,7 +40,6 @@ React, TypeScript and Vite.
 | `index.tsx` | File |
 | `metadata.json` | File |
 | `package.json` | npm scripts and dependencies |
-| `readme.md` | File |
 | `tsconfig.json` | File |
 | `types.ts` | File |
 | `vite.config.ts` | File |
