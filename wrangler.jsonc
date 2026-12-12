@@ -1,0 +1,34 @@
+/**
+ * Cloudflare Worker configuration.
+ * https://developers.cloudflare.com/workers/wrangler/configuration/
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "chettyandson",
+	"compatibility_date": "2026-12-08",
+	"main": "./workers/app.ts",
+	"observability": {
+		"enabled": true
+	},
+	"upload_source_maps": true,
+	// Daily at 03:17 UTC: delete form submissions older than 12 months.
+	"triggers": {
+		"crons": ["17 3 * * *"]
+	},
+	"vars": {
+		// Seconds a market snapshot is reused before the provider is asked again.
+		"MARKET_CACHE_SECONDS": "900"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "chettyandson",
+			// Replace with the id printed by: npx wrangler d1 create chettyandson
+			"database_id": "00000000-0000-0000-0000-000000000000",
+			"migrations_dir": "drizzle"
+		}
+	]
+	// Secret (not committed): TWELVE_DATA_API_KEY
+	//   local:      add it to .dev.vars
+	//   production: npx wrangler secret put TWELVE_DATA_API_KEY
+}

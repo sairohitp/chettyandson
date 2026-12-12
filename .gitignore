@@ -1,7 +1,14 @@
 node_modules/
 dist/
-dist-ssr/
+build/
 _site/
+.react-router/
+.wrangler/
+.mf/
+.dev.vars*
+!.dev.vars.example
+worker-configuration.d.ts
+*.tsbuildinfo
 .DS_Store
 __pycache__/
 *.pyc

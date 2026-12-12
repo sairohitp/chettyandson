@@ -1,48 +1,64 @@
 ## Chetty & Son
 
-Classic, press-style website for Chetty & Son, a family-managed trust and fund management company.
+Press-style website for Chetty & Son, a fictional family-managed holding company and fund manager founded in 1970. It is a design and engineering demonstration: the company, people, funds and figures are illustrative, and the site says so in its footer.
 
-- Live app: https://sairohitp.github.io/chettyandson/
+- Live app (previous static version): https://sairohitp.github.io/chettyandson/
 - Project page: https://sairohitp.github.io/chettyandson/project/
 - All projects: https://sairohitp.github.io/portfolio/
 
 ### Features
 
-- Multi-page site: about, careers, investor and concierge sections
-- World clock and office hours status
-- Press-style typography
+- 101 server-rendered pages: company, investments, investor relations, markets, education, insights, reference and legal sections
+- Live market quotes from Twelve Data, fetched on the server and cached in D1 for 15 minutes; if the provider fails, the last good copy is shown and marked, and prices are never estimated
+- World clock with office and exchange status for six cities, including the Singapore Exchange lunch break
+- NYSE holidays computed from the exchange's rules
+- Contact, feedback, security and subscription forms, validated on the server and stored in Cloudflare D1, with a daily job that deletes submissions after 12 months
+- Site search with a Ctrl K or Cmd K panel, a sitemap page, sitemap.xml and robots.txt
+- No cookies, no analytics, self-hosted typeface
 
 ### Tech stack
 
-React, TypeScript and Vite.
+React 19, React Router 8 (framework mode, server rendering), TypeScript, Tailwind CSS 4, Vite, Zod, Drizzle ORM, Cloudflare Workers and D1, Vitest.
 
 ### Run locally
 
 | Task | Command |
 |---|---|
 | Install | `npm install` |
-| Run the dev server | `npm run dev` |
+| Create the local database | `npm run db:migrate:local` |
+| Run the dev server | `npm run dev`, then visit http://localhost:5173 |
+| Type-check | `npm run typecheck` |
+| Run the app tests | `npm test` |
 | Build | `npm run build` |
 | Build the project page | `make site` |
 | Preview the project page | `make serve`, then visit http://localhost:8000 |
-| Run the tests | `make test` |
-| Run in Docker | `make docker`, then visit http://localhost:8080 |
+| Run the project page tests | `make test` |
+| Run the project page in Docker | `make docker`, then visit http://localhost:8080 |
+
+Live quotes need a Twelve Data API key. Copy `.dev.vars.example` to `.dev.vars` and set `TWELVE_DATA_API_KEY`. Without a key the site works and says that quotes are not configured.
+
+### Deploy to Cloudflare
+
+1. `npx wrangler d1 create chettyandson`, then put the printed `database_id` in `wrangler.jsonc`.
+2. `npx wrangler secret put TWELVE_DATA_API_KEY`
+3. `npm run deploy` (builds, applies migrations to the remote database and deploys the Worker).
+
+Twelve Data's free plan is licensed for personal and internal use. A public site that displays its data needs a plan that permits it.
 
 ### Project structure
 
 | Path | Contents |
 |---|---|
-| `App.tsx` | File |
-| `LICENSE` | License |
-| `components` | UI components |
-| `data` | Folder |
-| `index.html` | App entry page |
-| `index.tsx` | File |
-| `metadata.json` | File |
-| `package.json` | npm scripts and dependencies |
-| `tsconfig.json` | File |
-| `types.ts` | File |
-| `vite.config.ts` | File |
+| `app/routes.ts` | Route table |
+| `app/routes/` | Route modules; `doc.tsx` renders every plain content page |
+| `app/content/` | Page copy, companies, funds, research notes and letters |
+| `app/components/` | Header, footer, search panel, market board and shared UI |
+| `app/lib/` | Site map, market hours, holidays, search, forms and formatting |
+| `app/server/` | Database schema, form storage and the market data service |
+| `workers/app.ts` | Worker entry: request handler, security headers and the daily retention job |
+| `drizzle/` | Database migrations |
+| `site/`, `scripts/` | Project page and its build script |
+| `wrangler.jsonc` | Cloudflare configuration |
 
 ### License
 

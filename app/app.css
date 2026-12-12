@@ -1,0 +1,96 @@
+@import "tailwindcss" source(".");
+@import "@fontsource-variable/inter";
+
+/*
+ * Chetty & Son design tokens.
+ * Press-style: one typeface (Inter, the site's existing face), hairline rules,
+ * a narrow reading column and a single navy accent reserved for links.
+ */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --color-paper: #fdfdfd;
+  --color-ink: #1a1a1a;
+  --color-muted: #4b5563; /* 7.6:1 on paper */
+  --color-faint: #6b7280; /* 4.8:1 on paper, small print only */
+  --color-rule: #e5e7eb;
+  --color-rule-strong: #d1d5db;
+  --color-wash: #f6f6f5;
+  --color-accent: #1e3a8a; /* navy, 10.3:1 on paper */
+  --color-up: #15803d;
+  --color-down: #b91c1c;
+
+  --container-page: 64rem;
+  --container-read: 48rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 8rem;
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: "cv01", "cv02", "cv06", "cv08", "cv09", "cv10", "cv11";
+    letter-spacing: -0.011em;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: #dbe4ff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  /* Figures line up in tables, prices and clocks. */
+  time,
+  .figures {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* Long-form copy. Headings stay small and bold, as in the original design. */
+  .prose {
+    @apply text-[1.0625rem] leading-[1.7] text-ink;
+  }
+  .prose > * + *,
+  .prose section > * + * {
+    margin-top: 1rem;
+  }
+  .prose h2 {
+    @apply mt-10 border-b border-rule pb-2 text-[1.0625rem] font-bold leading-snug;
+  }
+  .prose h3 {
+    @apply mt-8 text-base font-bold leading-snug;
+  }
+  .prose ul {
+    @apply list-disc space-y-2 pl-5;
+  }
+  .prose ol {
+    @apply list-decimal space-y-2 pl-5;
+  }
+  .prose a,
+  .link {
+    @apply text-accent underline decoration-accent/30 underline-offset-[0.2em] transition-colors hover:decoration-accent;
+  }
+  .prose strong {
+    @apply font-semibold;
+  }
+  .prose blockquote {
+    @apply border-l border-rule-strong pl-5 text-muted;
+  }
+}
