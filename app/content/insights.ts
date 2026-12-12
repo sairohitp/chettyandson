@@ -5,12 +5,9 @@ export { formatDate } from "../lib/format";
 export type Category = { slug: string; page: Page };
 
 export const CATEGORIES: Category[] = [
-  { slug: "economic-research", page: PAGES.economicResearch },
-  { slug: "product-analysis", page: PAGES.productAnalysis },
-  { slug: "market-commentary", page: PAGES.commentary },
-  { slug: "trade-and-geopolitics", page: PAGES.tradePolicy },
-  { slug: "esg", page: PAGES.esg },
-  { slug: "digital-assets", page: PAGES.digitalAssets },
+  { slug: "capital-markets", page: PAGES.capitalMarketsInsights },
+  { slug: "private-capital", page: PAGES.privateCapitalInsights },
+  { slug: "wealth-and-family", page: PAGES.wealthInsights },
 ];
 
 export const getCategory = (slug: string) => CATEGORIES.find((c) => c.slug === slug);
@@ -21,168 +18,111 @@ export type Article = {
   category: string;
   /** ISO date. */
   date: string;
+  /** The team that wrote it. */
   author: string;
   summary: string;
   /** Paragraphs. Inline [label](href) links are allowed. */
   body: string[];
 };
 
-/** Research notes. They explain ideas and our process; they contain no market forecasts or invented statistics. */
+/**
+ * Explainers. They describe how things work and how we think; they contain no forecasts, recommendations or statistics
+ * that we have not checked against the rule or source they describe.
+ */
 export const articles: Article[] = [
   {
-    id: "real-interest-rates",
-    title: "Why we watch real interest rates",
-    category: "economic-research",
-    date: "2026-11-18",
-    author: "A. Pillai, Research, New York",
-    summary: "The return on safe money after inflation sets the bar every other investment has to clear.",
+    id: "how-an-ipo-comes-to-market",
+    title: "How an IPO comes to market in India",
+    category: "capital-markets",
+    date: "2026-12-08",
+    author: "Equity Capital Markets",
+    summary: "From the draft offer document to the first day of trading, the steps every mainboard listing follows.",
     body: [
-      "A real interest rate is the rate on a safe bond minus the inflation expected over its life. It measures what a saver earns in purchasing power for taking no business risk at all.",
-      "Every valuation we make compares a business with that alternative. When real rates are low, future profits are worth more today, and investors accept lower returns from shares. When real rates rise, the same profits are worth less, even if nothing about the business has changed.",
-      "We do not try to forecast rates. Instead, we test each valuation at real rates well above today's. If a purchase only makes sense at today's rates, it does not have the margin of safety we require. See [Investment Philosophy](/philosophy).",
+      "An initial public offering starts long before investors hear about it. The company and its bankers spend months on readiness: audited accounts, governance, related-party clean-up and a story that investors will believe. The first public step is the draft red herring prospectus, filed with SEBI and the stock exchanges for review.",
+      "Once SEBI has issued its observations and the company has addressed them, it files the red herring prospectus with the Registrar of Companies and announces a price band. Anchor investors, large institutions that commit before the public, are allotted shares one working day before the issue opens. Half of an anchor investor's shares are locked in for 30 days after allotment and the other half for 90 days, so their commitment is real.",
+      "The issue then stays open for at least three working days. Individuals apply through their bank or broker using ASBA or UPI, so their money is blocked rather than transferred until shares are allotted. After the issue closes, the final price is set within the band, shares are allotted and listing follows within three working days.",
+      "Most of a listing's success is decided before the offer opens: in how the company is prepared and in the [roadshow](/insights/articles/what-happens-on-a-roadshow). See [Equity Capital Markets](/investment-banking/equity-capital-markets).",
     ],
   },
   {
-    id: "reading-a-jobs-report",
-    title: "Reading a jobs report without overreacting",
-    category: "economic-research",
-    date: "2026-09-09",
-    author: "A. Pillai, Research, New York",
-    summary: "Monthly employment figures are estimates from surveys, and they are revised. The trend matters more than any one month.",
+    id: "open-offers-explained",
+    title: "How an open offer works under India's takeover rules",
+    category: "capital-markets",
+    date: "2026-11-24",
+    author: "Mergers & Acquisitions",
+    summary: "Why buying a quarter of a listed company obliges the buyer to offer to buy more from everyone else.",
     body: [
-      "The US Employment Situation report is one of the most closely watched releases in the world. Markets often move sharply in the minutes after it is published. Yet the headline change in payrolls is an estimate from a survey of employers, and the Bureau of Labor Statistics publishes the margin of error alongside it.",
-      "The first estimate for each month is revised twice in the following months, and once more each year when the survey is benchmarked to fuller records. A month that looked weak can later look ordinary, and the reverse.",
-      "We therefore look at the average over several months, and at whether different measures, such as hours worked, wages and the separate household survey, tell the same story. The dates of each release are listed in our [Economic Release Calendar](/insights/calendar).",
+      "SEBI's takeover regulations protect minority shareholders when control of a listed company changes hands. The principle is simple: if someone acquires enough influence to change the company's direction, the other shareholders should have the chance to sell on fair terms.",
+      "The main trigger is crossing 25 per cent of the voting rights. An acquirer that does so, alone or with persons acting in concert, must make an open offer to buy at least a further 26 per cent of the company from public shareholders. Acquiring control by other means, or indirectly through a deal higher up the ownership chain, is also a trigger. A shareholder already holding between 25 and 75 per cent may add up to 5 per cent in a financial year without an offer; more than that triggers one.",
+      "The offer price must be at least the highest of several benchmarks set out in the regulations, including the price the acquirer agreed to pay. The acquirer appoints a SEBI-registered merchant banker as manager to the offer, who checks that the money to pay for the shares is in place before the offer opens.",
+      "Getting the structure right early, including whether an offer will be triggered at all, often decides whether a deal works. See [Mergers & Acquisitions](/investment-banking/mergers-and-acquisitions).",
     ],
   },
   {
-    id: "duration-in-plain-terms",
-    title: "Duration in plain terms",
-    category: "product-analysis",
-    date: "2026-10-14",
-    author: "L. Fernandes, Fixed Income, Mumbai",
-    summary: "Duration tells you roughly how much a bond's price will move when interest rates change.",
+    id: "what-happens-on-a-roadshow",
+    title: "What happens on a roadshow",
+    category: "capital-markets",
+    date: "2026-11-10",
+    author: "Equity Capital Markets",
+    summary: "The meetings where an offering is really sold, and how management teams prepare for them.",
     body: [
-      "When interest rates rise, the price of an existing bond falls, because new bonds pay more. Duration measures how sensitive the price is to that change.",
-      "As a rule of thumb, a bond with a duration of five years loses about 5% of its price if yields rise by one percentage point, and gains about 5% if they fall by one point. The rule is an approximation that works best for small changes in yields.",
-      "Longer bonds and bonds with lower coupons have higher durations. This is why the C&S Capital Preservation Fund holds mostly short-dated securities: its aim is to protect capital, and a short duration limits how much rising rates can reduce its value. See the [fund page](/funds/capital-preservation).",
+      "A roadshow is a series of meetings between a company's management and the investors who might buy its shares or bonds. For a large offering it can mean dozens of meetings in a few days, in Mumbai and in financial centres abroad, one-on-one with the investors who matter most and in groups for the rest.",
+      "Investors use the meetings to judge the people as much as the numbers. They want to know whether management understands its own business, how it allocates capital and what it will do when things go wrong. The best roadshows answer those questions before they are asked.",
+      "Everything said must be consistent with the offer document. Management cannot share material information with some investors that is not available to all, so preparation includes rehearsing what can and cannot be said.",
+      "Companies that meet investors regularly, in non-deal roadshows between transactions, start their offerings with an audience that already knows them. See [Equity Capital Markets](/investment-banking/equity-capital-markets).",
     ],
   },
   {
-    id: "what-a-covered-call-gives-up",
-    title: "What a covered call gives up",
-    category: "product-analysis",
-    date: "2026-07-22",
-    author: "R. Menon, Portfolio Manager, New York",
-    summary: "Selling call options on shares you own produces income today, in exchange for most of the gain if the shares rise sharply.",
+    id: "private-credit-explained",
+    title: "Private credit, explained",
+    category: "private-capital",
+    date: "2026-12-01",
+    author: "Private Markets",
+    summary: "What private credit funds lend against, why borrowers choose them over banks, and what investors are paid for.",
     body: [
-      "A covered call is a strategy in which an investor owns a share and sells someone else the right to buy it at a fixed price before a set date. The buyer of that right pays a premium, which the seller keeps whatever happens.",
-      "If the share price stays below the fixed price, the seller keeps the share and the premium. If the price rises above it, the share is called away, and the seller gives up any gain above the fixed price. If the price falls, the premium offsets only a small part of the loss.",
-      "The strategy suits investors who value steady income over growth. Our equity funds do not use it, because the largest gains in a concentrated portfolio usually come from a few holdings that rise far more than expected, and a covered call would sell those gains away.",
+      "Private credit is lending by funds rather than banks or the bond market. The borrower negotiates directly with one lender or a small group, and the loan is held to maturity rather than traded.",
+      "Borrowers accept a higher interest rate in exchange for things a bank or bond cannot easily offer: speed, certainty, flexible repayment, or lending against assets and cash flows that a bank's rules do not recognise. Typical uses are acquisitions, growth capital, refinancing and completing a project.",
+      "Investors are paid for illiquidity and for the work of underwriting and monitoring each loan. The returns depend almost entirely on avoiding losses, which is why security, covenants and the lender's ability to act early matter more than the headline rate. In India, private credit funds are commonly set up as Category II alternative investment funds registered with SEBI.",
+      "See [Private Credit](/private-markets/private-credit).",
     ],
   },
   {
-    id: "when-markets-fall",
-    title: "What we do when markets fall",
-    category: "market-commentary",
-    date: "2026-11-04",
-    author: "K. Chetty, Chief Executive Officer",
-    summary: "A falling market is when preparation pays off. Our response follows the same steps every time.",
+    id: "co-investing-explained",
+    title: "Co-investing, explained",
+    category: "private-capital",
+    date: "2026-10-27",
+    author: "Private Markets",
+    summary: "Investing directly alongside a fund in a single company, and what to check before you do.",
     body: [
-      "Sharp falls in share prices are a normal part of investing, and they will happen again. We cannot predict when, so we prepare in advance.",
-      "When prices fall, we do three things. We re-read the written thesis for each holding and ask whether the business, not the share price, has changed. We check that every fund has the cash it needs to meet redemptions without selling good holdings at poor prices. And we look at the list of businesses we would like to own, because some of them may now be offered at prices we have waited years for.",
-      "We do not sell simply because prices are falling, and we do not borrow to buy more. The cash and low debt we keep in quiet times are what allow us to act calmly in difficult ones.",
+      "A co-investment is a direct stake in one company, made alongside a private equity or credit fund that is leading the transaction. The co-investor gets exposure to a deal it has chosen, usually with lower fees than the fund charges.",
+      "The lead investor does the sourcing, negotiation and monitoring; the co-investor relies on that work. The questions that matter are therefore about alignment: how much of its own capital the lead is committing, whether the co-investor gets the same terms and information, and what happens if the company needs more money.",
+      "Co-investing concentrates risk in a single company, so it suits investors who already have a diversified portfolio and the capacity to evaluate a deal quickly. See [Private Markets](/private-markets).",
     ],
   },
   {
-    id: "why-we-do-not-forecast",
-    title: "Why we do not forecast the market",
-    category: "market-commentary",
-    date: "2026-08-12",
-    author: "A. Chetty, Chairman of the Board",
-    summary: "We spend our time on what we can know about individual businesses, not on guessing where the market will go next.",
+    id: "why-families-set-up-a-family-office",
+    title: "Why families set up a family office",
+    category: "wealth-and-family",
+    date: "2026-11-17",
+    author: "Wealth Management",
+    summary: "Governance, not size, is the reason to have one, and the structure that works.",
     body: [
-      "We are often asked where the market is heading. Our honest answer is that we do not know, and we have not met anyone who knows reliably.",
-      "What we can do is study individual businesses: how they earn money, what they are worth, and how management uses the cash they produce. Those judgements can be checked against facts, and over many years they are what decide our results.",
-      "This is also why our commentary describes how we think rather than predicting prices. If you would like these notes by email, choose Price action alerts in the [Subscription Center](/investors/subscribe?topic=alerts).",
+      "A family office manages a family's wealth the way an institution manages its own: with a policy, a committee and accountable professionals. The reason to set one up is less about the size of the wealth than about its complexity, such as several generations, a family business, assets in more than one country and members with different needs.",
+      "The structure that works is a clear chain of responsibility. The family sets objectives and risk appetite. A chief executive runs the office. An investment committee sets policy and approves significant commitments. A chief investment officer runs the portfolio within that policy, supported by analysts who research and monitor every holding.",
+      "Chetty & Son is governed this way, and so are many of the families we serve. Families who do not want to build an office of their own can use ours. See [Family Office Services](/wealth-management/family-office) and [Ownership & Governance](/about/governance).",
     ],
   },
   {
-    id: "how-a-tariff-reaches-margins",
-    title: "How a tariff reaches a company's margins",
-    category: "trade-and-geopolitics",
-    date: "2026-10-28",
-    author: "T. Okafor, Research, London",
-    summary: "A worked example of how an import tariff moves through a company's costs, prices and profits.",
+    id: "planning-a-family-business-succession",
+    title: "Planning a family business succession",
+    category: "wealth-and-family",
+    date: "2026-10-13",
+    author: "Wealth Management",
+    summary: "Separating ownership, management and family, and starting years before it is needed.",
     body: [
-      "Consider a hypothetical manufacturer that sells machines for 100 each. Imported components make up 30 of its costs, and its profit is 10 per machine. Now suppose a 10% tariff is imposed on those components. Its costs rise by 3 per machine.",
-      "If the company can raise its price by 3, its profit is unchanged, although it may sell fewer machines. If it cannot raise prices at all, its profit falls from 10 to 7, a fall of 30%, from a cost increase of only 3%. Most real cases fall between these two outcomes.",
-      "The example shows why we ask two questions of every business exposed to trade policy: how much of its costs cross a border, and how much pricing power it has. Companies with strong brands or few competitors can usually pass costs on. Companies in crowded markets usually cannot.",
-    ],
-  },
-  {
-    id: "rules-of-origin",
-    title: "Rules of origin and goods that cross borders twice",
-    category: "trade-and-geopolitics",
-    date: "2026-06-17",
-    author: "T. Okafor, Research, London",
-    summary: "Where a product comes from, for trade purposes, is decided by rules that are often more complex than it seems.",
-    body: [
-      "Trade agreements reduce tariffs only for goods that originate in the member countries. Rules of origin decide what counts: often a minimum share of the product's value must be added locally, or the product must be substantially transformed there.",
-      "A machine assembled in one country from parts made in several others may or may not qualify. Companies that export therefore track the origin of their components carefully, and sometimes change suppliers to meet the rules.",
-      "Durable Goods Corp., one of our [operating companies](/companies/durable-goods), exports machines to several regions. Its purchasing team reviews origin rules for each market each year, because a small change in a component's source can change the tariff its dealers pay.",
-    ],
-  },
-  {
-    id: "governance-first",
-    title: "Why we assess governance first",
-    category: "esg",
-    date: "2026-09-30",
-    author: "P. Natarajan, Fund Manager, Mumbai",
-    summary: "For a minority shareholder, how a company is governed decides whether its profits ever reach them.",
-    body: [
-      "Environmental, social and governance factors are often discussed together. In our work, governance comes first, because it determines whether outside shareholders are treated fairly.",
-      "We look at who controls the company and how, whether related-party transactions are disclosed and reasonable, how directors are chosen, and how management is paid. A company can have excellent products and still be a poor investment if its controlling shareholders take value for themselves.",
-      "Environmental and social risks matter where they can affect a company's licence to operate, its costs or its customers. We assess them business by business rather than through a single score. Our own approach to the firm's footprint is described in [Corporate Citizenship](/citizenship).",
-    ],
-  },
-  {
-    id: "green-bonds-use-of-proceeds",
-    title: "Green bonds: what use of proceeds means",
-    category: "esg",
-    date: "2026-05-20",
-    author: "L. Fernandes, Fixed Income, Mumbai",
-    summary: "A green bond commits the money raised to eligible projects. It does not make the issuer green.",
-    body: [
-      "A green bond is an ordinary bond whose issuer commits to spend the money raised on projects with environmental benefits, such as renewable energy or efficient buildings. Most issuers follow voluntary guidelines, such as the Green Bond Principles published by the International Capital Market Association.",
-      "The bond's credit risk is the same as the issuer's other debt of the same rank. If the issuer gets into difficulty, green bondholders are paid alongside everyone else.",
-      "When we consider a green bond, we judge the issuer's credit first, as for any bond. We then read the issuer's reports on how the money was spent. We do not pay a higher price for the label alone.",
-    ],
-  },
-  {
-    id: "why-no-cryptocurrencies",
-    title: "Why our funds hold no cryptocurrencies",
-    category: "digital-assets",
-    date: "2026-08-26",
-    author: "R. Menon, Portfolio Manager, New York",
-    summary: "We value assets by the cash they produce. Cryptocurrencies produce none, so we cannot value them by our methods.",
-    body: [
-      "Our method is to estimate what an asset is worth from the cash it will produce for its owner, and to buy only at a price well below that estimate. A share produces profits; a bond produces interest; a building produces rent.",
-      "Cryptocurrencies such as bitcoin produce no cash flows. Their price depends on what the next buyer will pay. That may rise or fall a great deal, but we have no way to judge whether a given price is cheap or expensive, and so no way to apply a margin of safety.",
-      "This is a statement about our methods, not a prediction. Our funds' offering documents do not permit holdings of cryptocurrencies, and we have no plans to change them.",
-    ],
-  },
-  {
-    id: "tokenised-funds",
-    title: "Tokenised funds: what changes and what does not",
-    category: "digital-assets",
-    date: "2026-04-15",
-    author: "H. Tan, Research, Singapore",
-    summary: "Recording fund units on a blockchain changes how ownership is recorded. It does not change what the fund owns.",
-    body: [
-      "Some fund managers now record ownership of fund units on a blockchain instead of, or as well as, a traditional register. These are often called tokenised funds.",
-      "Tokenisation can make transfers faster and records easier to reconcile. But the risks of the investment are those of the assets the fund holds. A tokenised money market fund carries the risks of a money market fund; a tokenised equity fund carries equity risk.",
-      "We follow these developments because they may change how fund registers are kept, including our own. For now, our funds are recorded by our registrar in the usual way. See [Registrar's Advisories](/reference/registrar-advisories).",
+      "When a family business fails to pass to the next generation, the cause is often not the business itself. Ownership, management and family membership get treated as one question when they are three.",
+      "Ownership decides who benefits and who votes. Management decides who runs the company, and should go to whoever is best placed, family or not. Family membership brings belonging and a voice, but not automatically a job or a board seat. Writing these rules down in a family constitution, while the founder can still explain the reasoning, prevents most disputes.",
+      "The legal and tax work, such as wills, private trusts and holding structures, follows from those decisions, not the other way round. Starting five to ten years before a transition leaves time to develop successors and to change course. See [Family Office Services](/wealth-management/family-office).",
     ],
   },
 ];
@@ -190,4 +130,3 @@ export const articles: Article[] = [
 export const sortedArticles = () => [...articles].sort((a, b) => b.date.localeCompare(a.date));
 export const getArticle = (id: string) => articles.find((a) => a.id === id);
 export const articlesIn = (slug: string) => sortedArticles().filter((a) => a.category === slug);
-

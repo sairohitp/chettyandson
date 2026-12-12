@@ -5,7 +5,7 @@ import { PAGES, pageMeta, trailFor } from "~/lib/site";
 import { useEffect, useState } from "react";
 import type { Route } from "./+types/holidays";
 
-export const meta = () => pageMeta(PAGES.holidays);
+export const meta = () => pageMeta(PAGES.tradingHours);
 
 const day = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
@@ -30,9 +30,9 @@ export default function Holidays({ loaderData }: Route.ComponentProps) {
   return (
     <div className="mx-auto max-w-read">
       <PageHeader
-        title={PAGES.holidays.title}
-        trail={trailFor(PAGES.holidays.path, PAGES.holidays.title)}
-        lead="Regular trading hours of the main exchange in each city where we have an office, and the full-day holidays of the New York Stock Exchange."
+        title={PAGES.tradingHours.title}
+        trail={trailFor(PAGES.tradingHours.path, PAGES.tradingHours.title)}
+        lead="Regular trading hours of the main exchange in each market on our home page, and the full-day holidays of the New York Stock Exchange. NSE and BSE publish their holiday calendars each year on their own websites."
       />
       <Section title="Regular trading hours" id="hours">
         <DataTable

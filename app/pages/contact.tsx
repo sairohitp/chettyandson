@@ -1,7 +1,7 @@
 import { useActionData, Form, useSearchParams } from "react-router";
 import { Field, FormNotice, Honeypot, Submit } from "~/components/forms";
 import { DataTable, Mail, Note, PageHeader, Section, TextLink } from "~/components/ui";
-import { contacts, grievanceLevels, offices } from "~/content/organisation";
+import { email, LOCATIONS, TEAMS } from "~/content/firm";
 import { CONTACT_TOPICS } from "~/lib/topics";
 import { PAGES, pageMeta, trailFor } from "~/lib/site";
 import type { action } from "~/routes/contact";
@@ -20,14 +20,14 @@ export default function Contact() {
       <PageHeader
         title={PAGES.contact.title}
         trail={trailFor(PAGES.contact.path, PAGES.contact.title)}
-        lead="Write to the team that can help, or send us a message with the form below. We reply within two business days."
+        lead="Choose the team you need and send us a message. The right person will reply to the email address you give."
       />
 
       <Section title="Send a message" id="message">
         {actionData?.ok ? (
           <FormNotice tone="ok">
             <p className="font-semibold">Thank you. Your message has been received.</p>
-            <p className="mt-1 text-muted">This is a demonstration site, so no one will reply, but your message was stored as described in our <TextLink to="/legal/privacy">privacy policy</TextLink>.</p>
+            <p className="mt-1 text-muted">The relevant team will reply to the email address you gave. We keep your message as described in our <TextLink to="/legal/privacy">privacy policy</TextLink>.</p>
           </FormNotice>
         ) : (
           <Form method="post" className="relative space-y-5" noValidate>
@@ -49,45 +49,34 @@ export default function Contact() {
 
       <Section title="Who to write to" id="directory">
         <DataTable
-          rows={contacts}
-          rowKey={(c) => c.box}
+          rows={[...TEAMS]}
+          rowKey={(t) => t.value}
           columns={[
-            { header: "Team", cell: (c) => <span className="font-semibold">{c.team}</span> },
-            { header: "For", cell: (c) => <span className="text-muted">{c.purpose}</span> },
-            { header: "Email", cell: (c) => <Mail box={c.box} /> },
+            { header: "Team", cell: (t) => <span className="font-semibold">{t.team}</span> },
+            { header: "For", cell: (t) => <span className="text-muted">{t.purpose}</span> },
+            {
+              header: "How",
+              cell: (t) => {
+                const box = email(t.box);
+                return box ? <Mail box={box} /> : <TextLink to={`/contact?topic=${t.value}#message`}>Use the form</TextLink>;
+              },
+            },
           ]}
         />
-      </Section>
-
-      <Section title="Complaints and grievances" id="grievances">
-        <p className="mb-5 leading-relaxed">If something has gone wrong, tell us. Each level reviews the decision of the one before it.</p>
-        <ol className="divide-y divide-rule border-y border-rule">
-          {grievanceLevels.map((g) => (
-            <li key={g.level} className="grid gap-1 py-3 sm:grid-cols-[8rem_1fr] sm:gap-6">
-              <span className="text-sm font-semibold text-muted">Level {g.level}</span>
-              <div>
-                <p className="font-semibold">
-                  {g.title}: <Mail box={g.box} />
-                </p>
-                <p className="mt-1 text-muted">{g.response}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
         <Note>
-          Investors in our Indian schemes can also escalate to SEBI. See <TextLink to="/reference/guidance">Regulatory Guidance</TextLink>.
+          Complaints are handled as described in <TextLink to="/legal/grievance-redressal">Grievance Redressal</TextLink>, including how to escalate to SEBI.
         </Note>
       </Section>
 
-      <Section title="Offices" id="offices" aside={<TextLink to="/offices">All offices</TextLink>}>
+      <Section title="Where we work" id="locations" aside={<TextLink to="/about/presence">Where we work</TextLink>}>
         <ul className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
-          {offices.map((o) => (
-            <li key={o.city}>
+          {LOCATIONS.map((l) => (
+            <li key={l.city}>
               <p className="font-semibold">
-                {o.city}
-                {o.headquarters && <span className="font-normal text-muted"> (headquarters)</span>}
+                {l.city}
+                <span className="font-normal text-muted"> ({l.kind.toLowerCase()})</span>
               </p>
-              <p className="text-muted">{o.address}</p>
+              <p className="text-muted">{l.role}</p>
             </li>
           ))}
         </ul>

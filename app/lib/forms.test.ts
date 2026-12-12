@@ -33,8 +33,8 @@ describe("forms", () => {
   });
 
   it("reads multiple topics and allows none, which unsubscribes", () => {
-    const some = parseForm(subscriptionSchema, fd([["email", "a@b.example"], ["topics", "results"], ["topics", "alerts"]]), ["topics"]);
-    expect(some.ok && some.data.topics).toEqual(["results", "alerts"]);
+    const some = parseForm(subscriptionSchema, fd([["email", "a@b.example"], ["topics", "capital-markets"], ["topics", "institute"]]), ["topics"]);
+    expect(some.ok && some.data.topics).toEqual(["capital-markets", "institute"]);
     const none = parseForm(subscriptionSchema, fd([["email", "a@b.example"]]), ["topics"]);
     expect(none.ok && none.data.topics).toEqual([]);
     const bad = parseForm(subscriptionSchema, fd([["email", "a@b.example"], ["topics", "lottery"]]), ["topics"]);

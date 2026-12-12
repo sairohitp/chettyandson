@@ -4,25 +4,23 @@ export const HONEYPOT = "company_website";
 
 export const CONTACT_TOPICS = [
   { value: "general", label: "General enquiry" },
-  { value: "investor-relations", label: "Investor relations" },
+  { value: "investment-banking", label: "Investment banking" },
+  { value: "markets", label: "Global markets" },
+  { value: "wealth", label: "Wealth management" },
+  { value: "private-markets", label: "Private markets" },
+  { value: "banking", label: "Banking" },
+  { value: "advisory", label: "Strategy and advisory" },
+  { value: "platforms", label: "Platforms" },
   { value: "media", label: "Media" },
   { value: "careers", label: "Careers" },
-  { value: "ventures", label: "Ventures" },
-  { value: "family-trust", label: "Family trust and estate" },
-  { value: "private-clients", label: "Private clients" },
-  { value: "grievance", label: "Complaint or grievance" },
+  { value: "grievance", label: "Complaints" },
 ] as const;
 
 export const SUBSCRIPTION_TOPICS = [
-  { value: "results", label: "Results and annual reports", group: "Shareholders" },
-  { value: "letters", label: "Chairman's letter", group: "Shareholders" },
-  { value: "quarterly-review", label: "The Quarterly Review", group: "Publications" },
-  { value: "global-ledger", label: "The Global Ledger", group: "Publications" },
-  { value: "alerts", label: "Price action alerts", group: "Markets" },
-  { value: "podcasts", label: "Podcasts", group: "Markets" },
-  { value: "courses", label: "Course intakes", group: "Education" },
-  { value: "events", label: "Events and webinars", group: "Education" },
-  { value: "simulator", label: "Trading simulator", group: "Education" },
-  { value: "challenge", label: "Investment Challenge", group: "Education" },
+  { value: "capital-markets", label: "Capital markets", group: "Insights" },
+  { value: "private-capital", label: "Private capital", group: "Insights" },
+  { value: "wealth-and-family", label: "Wealth and family", group: "Insights" },
+  { value: "institute", label: "Chetty & Son Institute", group: "Insights" },
+  { value: "announcements", label: "Firm announcements", group: "Firm" },
+  { value: "careers", label: "Careers and recruiting dates", group: "Firm" },
 ] as const;
-

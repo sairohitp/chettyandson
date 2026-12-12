@@ -19,7 +19,7 @@ export default function SearchPage() {
         <label htmlFor="q" className="sr-only">
           Search the site
         </label>
-        <input id="q" name="q" type="search" defaultValue={query} placeholder="Funds, companies, reports" className="min-h-11 flex-1 border border-rule-strong bg-white px-3 text-base" />
+        <input id="q" name="q" type="search" defaultValue={query} placeholder="Services, platforms, insights" className="min-h-11 flex-1 border border-rule-strong bg-white px-3 text-base" />
         <button type="submit" className="min-h-11 bg-accent px-5 font-semibold text-white hover:bg-[#172f73]">
           Search
         </button>

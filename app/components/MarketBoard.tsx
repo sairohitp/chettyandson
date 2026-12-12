@@ -24,14 +24,13 @@ export function MarketBoard({ selected, initialNow, market }: { selected: City; 
   return (
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
       <div>
-        <h3 className="mb-3 text-sm font-semibold text-muted">Offices and exchanges, local time</h3>
+        <h3 className="mb-3 text-sm font-semibold text-muted">Exchanges, local time</h3>
         <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-          <table className="w-full min-w-[26rem] border-collapse text-[0.9375rem]">
+          <table className="w-full min-w-[20rem] border-collapse text-[0.9375rem]">
             <thead>
               <tr className="border-b border-ink/70 text-left">
                 <th scope="col" className="py-2 pr-4 font-semibold">City</th>
                 <th scope="col" className="py-2 pr-4 text-right font-semibold">Time</th>
-                <th scope="col" className="py-2 pr-4 font-semibold">Office</th>
                 <th scope="col" className="py-2 font-semibold">Exchange</th>
               </tr>
             </thead>
@@ -55,9 +54,6 @@ export function MarketBoard({ selected, initialNow, market }: { selected: City; 
                     <td className="py-2 pr-4 text-right tabular-nums">
                       <time suppressHydrationWarning>{s.weekday} {s.time.slice(0, 5)}</time>
                     </td>
-                    <td className="py-2 pr-4" suppressHydrationWarning>
-                      {s.officeOpen ? "Open" : <span className="text-muted">Closed</span>}
-                    </td>
                     <td className="py-2" suppressHydrationWarning>
                       <span className="text-muted">{c.exchange.short} </span>
                       {s.market === "open" ? <span className="font-semibold text-up">{MARKET_LABEL.open}</span> : <span className="text-muted">{MARKET_LABEL[s.market]}</span>}
@@ -69,7 +65,7 @@ export function MarketBoard({ selected, initialNow, market }: { selected: City; 
           </table>
         </div>
         <p className="mt-3 text-sm text-muted">
-          Regular sessions only; exchange holidays are not reflected. See <TextLink to="/reference/holidays">trading hours and holidays</TextLink>.
+          Regular sessions only; exchange holidays are not reflected. See <TextLink to="/trading-hours">trading hours</TextLink>.
         </p>
       </div>
 
@@ -158,7 +154,7 @@ function Quotes({ result, city }: { result: MarketResult; city: City }) {
       {result.missing.length > 0 && <p className="mt-2 text-sm text-muted">Not available from the provider: {result.missing.join(", ")}.</p>}
       <p className="mt-3 text-sm text-muted">
         Source: Twelve Data. Prices may be delayed{result.fetchedAt ? `; fetched ${fmtTime(result.fetchedAt, city.timeZone)} ${city.name} time` : ""}. US-listed funds stand in for local indices. See{" "}
-        <TextLink to="/legal/data-terms">data terms</TextLink>.
+        <TextLink to="/legal/market-data">market data terms</TextLink>.
       </p>
     </div>
   );

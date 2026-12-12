@@ -27,7 +27,7 @@ export default function Subscribe() {
           <p className="font-semibold">
             {actionData.outcome === "removed" ? "Your address has been removed from every list." : `Your choices have been saved (${actionData.count} ${actionData.count === 1 ? "topic" : "topics"}).`}
           </p>
-          <p className="mt-1 text-muted">This demonstration site records your choices but does not send email.</p>
+          <p className="mt-1 text-muted">You can change or withdraw your choices at any time by submitting this form again.</p>
         </FormNotice>
       ) : (
         <Form method="post" className="relative space-y-8" noValidate>

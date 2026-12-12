@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { FIRM } from "~/content/firm";
 import { FOOTER_LINKS, SITE } from "~/lib/site";
 
 export function Footer() {
@@ -17,13 +18,13 @@ export function Footer() {
             ))}
           </ul>
         </nav>
-        <p className="mt-8 text-sm text-muted">
-          Copyright © {SITE.founded}–{year} {SITE.legalName} All rights reserved.
+        <p className="mt-8 text-sm text-muted" suppressHydrationWarning>
+          Copyright © {year} {FIRM.legalName ?? SITE.name}. All rights reserved.
         </p>
         <p className="mx-auto mt-3 max-w-read text-xs leading-relaxed text-faint">
-          {SITE.name} is a fictional company. This website is a design and engineering demonstration: names, people, figures,
-          filings and documents are illustrative, and nothing here is an offer of any financial product. Market quotes, where
-          shown, are real and come from Twelve Data.
+          Investments in the securities market are subject to market risks. Read all the related documents carefully before investing.
+          Registration details for each regulated entity are listed in <Link to="/legal/regulatory-disclosures" className="underline hover:text-ink">Regulatory Disclosures</Link>.
+          Market quotes come from Twelve Data and may be delayed.
         </p>
       </div>
     </footer>

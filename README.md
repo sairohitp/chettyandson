@@ -1,6 +1,6 @@
 ## Chetty & Son
 
-Press-style website for Chetty & Son, a fictional family-managed holding company and fund manager founded in 1970. It is a design and engineering demonstration: the company, people, funds and figures are illustrative, and the site says so in its footer.
+Website for Chetty & Son, an Indian investment bank and financial-services group headquartered in Mumbai. Before it goes public, supply the firm facts listed in [docs/launch-checklist.md](docs/launch-checklist.md); `npm run check:launch` reports what is still missing. [docs/offerings-map.md](docs/offerings-map.md) records which benchmark firms' offerings each business and platform draws on.
 
 - Live app (previous static version): https://sairohitp.github.io/chettyandson/
 - Project page: https://sairohitp.github.io/chettyandson/project/
@@ -8,9 +8,10 @@ Press-style website for Chetty & Son, a fictional family-managed holding company
 
 ### Features
 
-- 101 server-rendered pages: company, investments, investor relations, markets, education, insights, reference and legal sections
+- Server-rendered pages for every business (investment banking, global markets, research, banking, wealth, asset management, private markets, advisory), six client platforms, insights, the firm and its legal and regulatory pages
+- Firm facts (legal name, registrations, leadership, addresses, email domain) kept in one file, `app/content/firm.ts`; pages show nothing that has not been supplied
 - Live market quotes from Twelve Data, fetched on the server and cached in D1 for 15 minutes; if the provider fails, the last good copy is shown and marked, and prices are never estimated
-- World clock with office and exchange status for six cities, including the Singapore Exchange lunch break
+- World clock with exchange status for Mumbai, Singapore, Dubai, London and New York, including the Singapore Exchange lunch break
 - NYSE holidays computed from the exchange's rules
 - Contact, feedback, security and subscription forms, validated on the server and stored in Cloudflare D1, with a daily job that deletes submissions after 12 months
 - Site search with a Ctrl K or Cmd K panel, a sitemap page, sitemap.xml and robots.txt
@@ -55,7 +56,7 @@ Twelve Data's free plan is licensed for personal and internal use. A public site
 |---|---|
 | `app/routes.ts` | Route table |
 | `app/routes/` | Route modules; `doc.tsx` renders every plain content page |
-| `app/content/` | Page copy, companies, funds, research notes and letters |
+| `app/content/` | Firm facts (`firm.ts`), page copy (`docs/`) and insights |
 | `app/components/` | Header, footer, search panel, market board and shared UI |
 | `app/lib/` | Site map, market hours, holidays, search, forms and formatting |
 | `app/server/` | Database schema, form storage and the market data service |

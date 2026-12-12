@@ -2,7 +2,7 @@
   "repo": "sairohitp/chettyandson",
   "branch": "main",
   "title": "Chetty & Son",
-  "description": "Press-style website for Chetty & Son, a fictional holding company and fund manager, built with React Router on Cloudflare Workers with live market data.",
+  "description": "Website for Chetty & Son, an Indian investment bank, built with React Router on Cloudflare Workers with live market data.",
   "accent": "#5c940d",
   "app": "https://sairohitp.github.io/chettyandson/"
 }

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
+import { FIRM } from "~/content/firm";
 import { NAV, SITE, type NavGroup } from "~/lib/site";
 import { SearchDialog } from "./SearchDialog";
 
@@ -69,7 +70,7 @@ export function Header() {
 
         <Link to="/" className="text-center leading-none" aria-label={`${SITE.name}, home`}>
           <span className="block text-[1.375rem] font-bold tracking-[-0.02em] md:text-2xl">{SITE.name}</span>
-          <span className="mt-1.5 block text-xs tracking-[0.18em] text-muted">EST. {SITE.foundedRoman}</span>
+          <span className="mt-1.5 block text-xs tracking-[0.18em] text-muted">{FIRM.founded ? `EST. ${FIRM.founded}` : "MUMBAI"}</span>
         </Link>
 
         <div className="flex justify-end">
@@ -154,7 +155,7 @@ function MegaPanel({ group }: { group: NavGroup }) {
   const cols = group.columns.length;
   return (
     <div className="mx-auto max-w-page px-6 py-7">
-      <div className={`grid gap-x-12 gap-y-6 ${cols === 3 ? "grid-cols-3" : cols === 2 ? "grid-cols-2" : "grid-cols-1"} ${cols === 1 ? "max-w-sm" : ""} mx-auto w-fit`}>
+      <div className={`grid gap-x-12 gap-y-6 ${cols === 4 ? "grid-cols-4" : cols === 3 ? "grid-cols-3" : cols === 2 ? "grid-cols-2" : "grid-cols-1"} ${cols === 1 ? "max-w-sm" : ""} mx-auto w-fit`}>
         {group.columns.map((col) => (
           <div key={col.heading} className="min-w-52">
             <p className="mb-3 border-b border-rule pb-2 text-sm font-bold">{col.heading}</p>

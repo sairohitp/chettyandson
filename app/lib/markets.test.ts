@@ -24,7 +24,6 @@ describe("city status", () => {
       const s = cityStatus(c, saturday);
       if (s.weekday === "Sat" || s.weekday === "Sun") {
         expect(s.market).toBe("closed");
-        expect(s.officeOpen).toBe(false);
       }
     }
   });
@@ -33,8 +32,8 @@ describe("city status", () => {
     expect(cityStatus(city("mumbai"), new Date("2026-12-09T00:00:00Z")).time).toBe("05:30:00");
   });
 
-  it("falls back to New York for an unknown city", () => {
-    expect(getCity("atlantis").id).toBe("new-york");
+  it("falls back to Mumbai, the headquarters, for an unknown city", () => {
+    expect(getCity("atlantis").id).toBe("mumbai");
     expect(getCity("london").id).toBe("london");
   });
 

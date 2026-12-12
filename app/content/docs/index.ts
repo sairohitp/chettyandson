@@ -1,17 +1,15 @@
 import type { Doc } from "../doc";
-import { companyDocs } from "./company";
-import { educationDocs } from "./education";
-import { investmentDocs } from "./investments";
+import { businessDocs } from "./business";
+import { firmDocs } from "./firm";
 import { legalDocs } from "./legal";
-import { marketDocs } from "./markets";
-import { referenceDocs } from "./reference";
+import { platformDocs } from "./platforms";
+import { wealthDocs } from "./wealth";
 
 /** Every plain content page, keyed by path. Rendered by routes/doc.tsx. */
 export const DOCS: Record<string, Doc> = {
-  ...companyDocs,
-  ...investmentDocs,
-  ...marketDocs,
-  ...educationDocs,
-  ...referenceDocs,
+  ...businessDocs,
+  ...wealthDocs,
+  ...platformDocs,
+  ...firmDocs,
   ...legalDocs,
 };

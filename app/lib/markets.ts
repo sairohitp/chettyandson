@@ -1,10 +1,10 @@
 /**
- * The six cities shown on the home page: office hours, the main exchange's regular session,
- * and the instruments quoted for each city.
+ * The markets shown on the home page: the main exchange's regular session and the instruments quoted for each.
+ * Mumbai comes first because it is our headquarters; Bengaluru and Delhi trade on the same exchanges.
  *
  * Session times are the exchanges' regular continuous sessions in local time (checked December 2026):
- * NYSE 09:30-16:00, LSE 08:00-16:30, DFM 10:00-15:00, SGX 09:00-12:00 and 13:00-17:00,
- * NSE 09:15-15:30, ASX 10:00-16:00. Exchange holidays and auctions are not modelled.
+ * NSE 09:15-15:30, SGX 09:00-12:00 and 13:00-17:00, DFM 10:00-15:00, LSE 08:00-16:30, NYSE 09:30-16:00.
+ * Exchange holidays and auctions are not modelled.
  */
 
 export type Window = { open: string; close: string };
@@ -14,7 +14,6 @@ export type City = {
   name: string;
   timeZone: string;
   exchange: { short: string; name: string; sessions: Window[] };
-  office: Window;
   /** Twelve Data symbols. US-listed ETFs and currency pairs, which the provider's free plan serves. */
   instruments: string[];
 };
@@ -23,28 +22,11 @@ const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 
 export const CITIES: City[] = [
   {
-    id: "new-york",
-    name: "New York",
-    timeZone: "America/New_York",
-    exchange: { short: "NYSE", name: "New York Stock Exchange", sessions: [{ open: "09:30", close: "16:00" }] },
-    office: { open: "09:00", close: "18:00" },
-    instruments: ["SPY", "QQQ", "DIA", "EUR/USD"],
-  },
-  {
-    id: "london",
-    name: "London",
-    timeZone: "Europe/London",
-    exchange: { short: "LSE", name: "London Stock Exchange", sessions: [{ open: "08:00", close: "16:30" }] },
-    office: { open: "09:00", close: "18:00" },
-    instruments: ["EWU", "GBP/USD", "EUR/GBP"],
-  },
-  {
-    id: "dubai",
-    name: "Dubai",
-    timeZone: "Asia/Dubai",
-    exchange: { short: "DFM", name: "Dubai Financial Market", sessions: [{ open: "10:00", close: "15:00" }] },
-    office: { open: "09:00", close: "18:00" },
-    instruments: ["UAE", "USD/AED"],
+    id: "mumbai",
+    name: "Mumbai",
+    timeZone: "Asia/Kolkata",
+    exchange: { short: "NSE", name: "National Stock Exchange of India", sessions: [{ open: "09:15", close: "15:30" }] },
+    instruments: ["INDA", "USD/INR"],
   },
   {
     id: "singapore",
@@ -58,24 +40,28 @@ export const CITIES: City[] = [
         { open: "13:00", close: "17:00" },
       ],
     },
-    office: { open: "09:00", close: "18:00" },
     instruments: ["EWS", "USD/SGD"],
   },
   {
-    id: "mumbai",
-    name: "Mumbai",
-    timeZone: "Asia/Kolkata",
-    exchange: { short: "NSE", name: "National Stock Exchange of India", sessions: [{ open: "09:15", close: "15:30" }] },
-    office: { open: "09:00", close: "18:00" },
-    instruments: ["INDA", "USD/INR"],
+    id: "dubai",
+    name: "Dubai",
+    timeZone: "Asia/Dubai",
+    exchange: { short: "DFM", name: "Dubai Financial Market", sessions: [{ open: "10:00", close: "15:00" }] },
+    instruments: ["UAE", "USD/AED"],
   },
   {
-    id: "sydney",
-    name: "Sydney",
-    timeZone: "Australia/Sydney",
-    exchange: { short: "ASX", name: "Australian Securities Exchange", sessions: [{ open: "10:00", close: "16:00" }] },
-    office: { open: "09:00", close: "18:00" },
-    instruments: ["EWA", "AUD/USD"],
+    id: "london",
+    name: "London",
+    timeZone: "Europe/London",
+    exchange: { short: "LSE", name: "London Stock Exchange", sessions: [{ open: "08:00", close: "16:30" }] },
+    instruments: ["EWU", "GBP/USD", "EUR/GBP"],
+  },
+  {
+    id: "new-york",
+    name: "New York",
+    timeZone: "America/New_York",
+    exchange: { short: "NYSE", name: "New York Stock Exchange", sessions: [{ open: "09:30", close: "16:00" }] },
+    instruments: ["SPY", "QQQ", "DIA", "EUR/USD"],
   },
 ];
 
@@ -114,7 +100,6 @@ export type MarketState = "open" | "break" | "closed";
 export function cityStatus(city: City, date: Date) {
   const { weekday, minutes, time } = localClock(date, city.timeZone);
   const weekday_ = WEEKDAYS.includes(weekday);
-  const officeOpen = weekday_ && within(minutes, city.office);
   let market: MarketState = "closed";
   if (weekday_) {
     if (city.exchange.sessions.some((w) => within(minutes, w))) market = "open";
@@ -124,7 +109,7 @@ export function cityStatus(city: City, date: Date) {
       if (minutes >= first && minutes < last) market = "break";
     }
   }
-  return { time, weekday, officeOpen, market };
+  return { time, weekday, market };
 }
 
 export const formatWindows = (ws: Window[]) => ws.map((w) => `${w.open} to ${w.close}`).join(", ");

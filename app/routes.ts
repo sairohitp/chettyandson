@@ -14,70 +14,59 @@ export default [
   index("routes/home.tsx"),
   route("search", STATIC_SITE ? "routes/search-static.tsx" : "routes/search.tsx"),
 
-  // Company and global presence
-  doc("about"),
-  doc("people"),
-  doc("philosophy"),
+  // What we do
+  doc("what-we-do"),
+  doc("investment-banking"),
+  doc("investment-banking/mergers-and-acquisitions"),
+  doc("investment-banking/equity-capital-markets"),
+  doc("investment-banking/debt-capital-markets"),
+  doc("global-markets"),
+  doc("global-markets/equities"),
+  doc("global-markets/fixed-income-currencies-commodities"),
+  doc("global-markets/prime-services"),
+  doc("global-markets/securities-broking"),
   doc("research"),
-  doc("technology"),
-  doc("citizenship"),
-  doc("concierge"),
-  doc("media"),
-  doc("careers"),
-  form("contact"),
-  doc("offices"),
-  doc("exchange-access"),
-  doc("regions/:region"),
+  doc("banking"),
+  doc("banking/consumer"),
+  doc("banking/commercial-and-transaction"),
+  doc("banking/securities-services"),
+  doc("advisory"),
+  doc("advisory/institute"),
 
-  // Investments
-  route("companies", "routes/companies.tsx"),
-  route("companies/:id", "routes/company.tsx"),
-  doc("equity-investments"),
-  route("funds", "routes/funds.tsx"),
-  route("funds/:id", "routes/fund.tsx"),
-  doc("family-trust"),
-  doc("ventures"),
-  doc("private-banking"),
+  // Wealth and investing
+  doc("wealth-management"),
+  doc("wealth-management/private-banking"),
+  doc("wealth-management/family-office"),
+  doc("asset-management"),
+  doc("private-markets"),
+  doc("private-markets/private-equity"),
+  doc("private-markets/private-credit"),
+  doc("private-markets/real-assets"),
 
-  // Investor relations
-  doc("investors"),
-  doc("investors/reports"),
-  route("investors/letters", "routes/letters.tsx"),
-  route("investors/letters/:year", "routes/letter.tsx"),
-  doc("investors/sec-filings"),
-  doc("investors/annual-meeting"),
-  doc("investors/stock"),
-  route("investors/nav-dividends", "routes/nav-dividends.tsx"),
-  form("investors/subscribe"),
-
-  // Markets
-  doc("markets"),
-  doc("markets/:exchange"),
-
-  // Education
-  doc("education"),
-  doc("education/:topic"),
+  // Platforms
+  doc("platforms"),
+  doc("platforms/:platform"),
 
   // Insights
   route("insights", "routes/insights.tsx"),
-  doc("insights/calendar"),
-  doc("insights/our-name"),
   route("insights/articles/:id", "routes/article.tsx"),
   route("insights/:category", "routes/insight-category.tsx"),
-  doc("publications"),
+  form("subscribe"),
 
-  // Reference
-  doc("reference"),
-  route("reference/fees", "routes/fees.tsx"),
-  route("reference/holidays", "routes/holidays.tsx"),
-  doc("reference/:topic"),
+  // About
+  doc("about"),
+  doc("about/governance"),
+  doc("about/presence"),
+  doc("careers"),
+  doc("newsroom"),
+  form("contact"),
+  route("trading-hours", "routes/holidays.tsx"),
 
   // Footer pages
   doc("legal/:slug"),
   route("sitemap", "routes/sitemap.tsx"),
   form("feedback"),
   form("security"),
-  doc("settings"),
 
   // Machine-readable
   route("sitemap.xml", "routes/sitemap-xml.ts"),

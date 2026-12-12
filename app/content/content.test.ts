@@ -4,12 +4,10 @@ import { futureValue } from "~/components/Blocks";
 import { search } from "~/lib/search";
 import { PAGES } from "~/lib/site";
 import { allPaths } from "~/lib/urls";
-import { companies } from "./companies";
 import { docLinks } from "./doc";
+import { FIRM } from "./firm";
 import { DOCS } from "./docs";
-import { funds } from "./funds";
 import { articles, CATEGORIES } from "./insights";
-import { letters } from "./letters";
 
 type R = { path?: string; id?: string; index?: boolean };
 const routeList = (routes as R[]).filter((r) => r.path !== "*");
@@ -50,78 +48,49 @@ describe("routes and links", () => {
   });
 
   it("uses only https and mailto for external links", () => {
-    for (const href of Object.values(DOCS).flatMap(docLinks)) expect(href).toMatch(/^(\/|https:\/\/|mailto:[^@]+@chettyandson\.example$)/);
+    for (const href of Object.values(DOCS).flatMap(docLinks)) expect(href).toMatch(/^(\/|https:\/\/|mailto:)/);
   });
 });
 
 describe("copy rules", () => {
-  const text = JSON.stringify({ DOCS, articles, letters, funds, companies, PAGES });
+  const text = JSON.stringify({ DOCS, articles, PAGES });
 
   it("has no em dashes or emoji", () => {
     expect(text).not.toMatch(/—/);
     expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 
-  it("uses reserved example domains for every email address", () => {
-    for (const m of text.matchAll(/[\w.+-]+@([\w-]+\.)+[a-z]+/gi)) expect(m[0]).toMatch(/\.example$/);
+  it("publishes email addresses only on the firm's own domain, and none until it is set", () => {
+    for (const m of text.matchAll(/[\w.+-]+@([\w-]+\.)+[a-z]+/gi)) {
+      expect(FIRM.emailDomain, `address ${m[0]} published before the domain is set`).not.toBeNull();
+      expect(m[0].endsWith(`@${FIRM.emailDomain}`)).toBe(true);
+    }
+  });
+
+  it("does not describe the firm as fictional, a demonstration or illustrative", () => {
+    expect(text).not.toMatch(/fictional|demonstration|illustrative|\.example\b/i);
   });
 
   it("does not cite repealed tax sections", () => {
     expect(text).not.toMatch(/80C/);
   });
-});
 
-describe("financial data", () => {
-  it("balance sheets balance", () => {
-    for (const c of companies)
-      for (const b of c.balanceSheet) {
-        const id = `${c.name} ${b.year}`;
-        expect(b.equityShareCapital + b.reservesAndSurplus, `${id} equity`).toBe(b.shareholderFunds);
-        expect(b.shareholderFunds + b.nonCurrentLiabilities + b.currentLiabilities, `${id} liabilities`).toBe(b.totalLiabilities);
-        expect(b.tangibleAssets + b.intangibleAssets + b.nonCurrentInvestments, `${id} non-current`).toBeLessThanOrEqual(b.nonCurrentAssets);
-        expect(b.nonCurrentAssets + b.currentAssets, `${id} assets`).toBe(b.totalAssets);
-        expect(b.totalAssets, `${id} totals`).toBe(b.totalLiabilities);
-        expect(b.cashAndEquivalents, `${id} cash`).toBeLessThanOrEqual(b.currentAssets);
-      }
-  });
-
-  it("fund allocations sum to 100% and holdings fit inside the fund", () => {
-    for (const f of funds) {
-      const total = f.allocation.reduce((s, a) => s + a.weight, 0);
-      expect(Math.abs(total - 100), `${f.name} allocation ${total}`).toBeLessThan(0.05);
-      expect(f.holdings.reduce((s, h) => s + h.weight, 0)).toBeLessThan(100);
-    }
-  });
-
-  it("NAV history is newest first, month-end, and positive", () => {
-    for (const f of funds) {
-      const ds = f.navHistory.map((r) => r.date);
-      expect([...ds].sort().reverse()).toEqual(ds);
-      for (const r of f.navHistory) {
-        const next = new Date(`${r.date}T00:00:00Z`);
-        next.setUTCDate(next.getUTCDate() + 1);
-        expect(next.getUTCDate(), `${f.name} ${r.date} is not a month end`).toBe(1);
-        expect(r.nav).toBeGreaterThan(0);
-      }
-    }
-  });
-
-  it("every article belongs to a known category", () => {
+  it("files every article under a known category", () => {
     const slugs = new Set(CATEGORIES.map((c) => c.slug));
     for (const a of articles) expect(slugs.has(a.category)).toBe(true);
   });
 });
 
 describe("search", () => {
-  it("finds funds, companies and pages, best match first", () => {
-    expect(search("elss")[0].path).toBe("/funds/tax-saver");
-    expect(search("frontier rail")[0].path).toBe("/companies/frontier-rail");
+  it("finds services, platforms, insights and legal pages, best match first", () => {
+    expect(search("terminal")[0].path).toBe("/platforms/terminal");
+    expect(search("prime brokerage")[0].path).toBe("/global-markets/prime-services");
+    expect(search("open offer")[0].path).toBe("/insights/articles/open-offers-explained");
     expect(search("privacy")[0].path).toBe("/legal/privacy");
     expect(search("x")).toEqual([]);
     expect(search("zzqqxx")).toEqual([]);
   });
 });
-
 describe("growth calculator", () => {
   it("compounds monthly", () => {
     expect(futureValue(1000, 0, 0, 10)).toBe(1000);

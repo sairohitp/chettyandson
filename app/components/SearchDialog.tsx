@@ -50,7 +50,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
           name="q"
           type="search"
           autoComplete="off"
-          placeholder="Search pages, funds, companies, research"
+          placeholder="Search services, platforms and insights"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="min-h-14 w-full bg-transparent text-base outline-none placeholder:text-faint"

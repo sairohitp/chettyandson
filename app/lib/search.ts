@@ -1,8 +1,6 @@
 import { articles, getCategory } from "~/content/insights";
-import { companies } from "~/content/companies";
 import { DOCS } from "~/content/docs";
 import { docText } from "~/content/doc";
-import { funds } from "~/content/funds";
 import { groupFor, PAGES, type Page } from "~/lib/site";
 
 export type SearchHit = { path: string; title: string; section: string; summary: string };
@@ -31,22 +29,6 @@ function buildIndex(): Entry[] {
       keywords: norm((p.keywords ?? []).join(" ")),
       body: norm(DOCS[p.path] ? docText(DOCS[p.path]) : ""),
     }));
-  const fundEntries: Entry[] = funds.map((f) => ({
-    path: `/funds/${f.id}`,
-    title: f.name,
-    section: "Mutual Funds",
-    summary: f.objective,
-    keywords: norm(`${f.code} ${f.type} ${f.category} ${f.benchmark} ${f.portfolioManager.name}`),
-    body: norm(f.holdings.map((h) => h.name).join(" ")),
-  }));
-  const companyEntries: Entry[] = companies.map((c) => ({
-    path: `/companies/${c.id}`,
-    title: c.name,
-    section: "Operating Companies",
-    summary: c.brief,
-    keywords: norm(`${c.sector} ${c.headquarters}`),
-    body: norm([...c.about, ...c.operations].join(" ")),
-  }));
   const articleEntries: Entry[] = articles.map((a) => ({
     path: `/insights/articles/${a.id}`,
     title: a.title,
@@ -55,7 +37,7 @@ function buildIndex(): Entry[] {
     keywords: norm(a.author),
     body: norm(a.body.join(" ")),
   }));
-  return [...pages, ...fundEntries, ...companyEntries, ...articleEntries];
+  return [...pages, ...articleEntries];
 }
 
 /** Ranks entries by where each query word appears: title, then keywords, then summary, then body. Every word must match. */
