@@ -2,30 +2,26 @@ import { Link } from "react-router";
 import { FIRM } from "~/content/firm";
 import { FOOTER_LINKS, SITE } from "~/lib/site";
 
+/** The original footer: centred links, then the copyright line. */
 export function Footer() {
   const year = new Date().getFullYear();
+  const span = FIRM.founded && FIRM.founded < year ? `${FIRM.founded} - ${year}` : `${year}`;
   return (
-    <footer className="mt-24 border-t border-rule-strong">
-      <div className="mx-auto max-w-page px-4 py-10 text-center sm:px-6">
-        <nav aria-label="Footer">
-          <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
-            {FOOTER_LINKS.map((page) => (
-              <li key={page.path}>
-                <Link to={page.path} className="inline-flex min-h-8 items-center text-muted hover:text-ink hover:underline">
-                  {page.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
+    <footer className="w-full text-center border-t border-gray-300 mt-16">
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        <nav aria-label="Footer" className="mb-6 flex justify-center items-center flex-wrap gap-x-2 gap-y-2">
+          {FOOTER_LINKS.map((page) => (
+            <Link key={page.path} to={page.path} className="px-3 py-1 text-base text-gray-600 hover:text-black hover:underline transition-colors duration-200">
+              {page.title}
+            </Link>
+          ))}
         </nav>
-        <p className="mt-8 text-sm text-muted" suppressHydrationWarning>
-          Copyright © {year} {FIRM.legalName ?? SITE.name}. All rights reserved.
-        </p>
-        <p className="mx-auto mt-3 max-w-read text-xs leading-relaxed text-faint">
-          Investments in the securities market are subject to market risks. Read all the related documents carefully before investing.
-          Registration details for each regulated entity are listed in <Link to="/legal/regulatory-disclosures" className="underline hover:text-ink">Regulatory Disclosures</Link>.
-          Market quotes come from Twelve Data and may be delayed.
-        </p>
+        <div className="text-gray-500">
+          <p className="text-base" suppressHydrationWarning>
+            Copyright © {span} {FIRM.legalName ?? SITE.name}. All Rights Reserved.
+          </p>
+          <p className="text-base mt-2">Investments in securities market are subject to market risks. Read all the related documents carefully before investing.</p>
+        </div>
       </div>
     </footer>
   );

@@ -11,5 +11,5 @@ export function clientLoader({ request }: ClientLoaderFunctionArgs) {
 clientLoader.hydrate = true as const;
 
 export function HydrateFallback() {
-  return <p className="mx-auto max-w-read text-muted">Loading search</p>;
+  return <p className="text-base text-gray-600">Loading search</p>;
 }

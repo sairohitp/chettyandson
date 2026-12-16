@@ -6,12 +6,19 @@ The site must not go public until every item below is done. `npm run check:launc
 
 Pages hide anything still empty, so nothing unconfirmed is shown. Supply:
 
-- Legal name, year founded, Corporate Identity Number and registered office.
+- Legal name, year founded, Corporate Identity Number and registered office. The year founded appears under the wordmark as in the original design ("EST. MCMLXX" for 1970); until it is set, the line reads "MUMBAI".
+- Office hours (`FIRM.officeHours`). The original design showed an "Office Hours" row on each Global Operations card; it stays hidden until real hours are supplied.
 - Email domain. Until it is set, every page sends visitors to the contact form instead of an address.
 - Every registration, one row per entity and activity, exactly as on the certificate. SEBI numbers start INZ (stock broker), INM (merchant banker), INH (research analyst), INA (investment adviser), INP (portfolio manager), IN/AIF (alternative investment fund).
 - Leadership names and roles.
 - Grievance officer and compliance officer, with email addresses.
 - Address (street and district) for each location, or confirmation that a location has no public address.
+
+## 1a. Home page statements to confirm
+
+- Guiding Principles (Integrity Without Exception, Long Horizons, Clients First), taken from the About page.
+- Regulatory & Client Information, Official Notice and Fraudulent Claims Notice. The fraud notice points visitors to the National Cyber Crime Helpline (1930) and cybercrime.gov.in.
+- Market Snapshot instruments in `app/lib/markets.ts`: US-listed funds and currency pairs stand in for local indices. Confirm each symbol is served on the Twelve Data plan you buy; a symbol the plan does not cover shows as "Not available".
 
 ## 2. Licences behind each business (cannot be checked by code)
 

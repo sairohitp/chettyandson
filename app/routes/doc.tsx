@@ -25,9 +25,10 @@ export function meta({ loaderData }: Route.MetaArgs) {
 export default function DocPage({ loaderData }: Route.ComponentProps) {
   const { path, doc, title, page } = loaderData;
   return (
-    <article className="mx-auto max-w-read">
-      <PageHeader title={title} lead={doc.lead} trail={trailFor(path, page.title)} />
-      <DocBody doc={doc} />
+    <article>
+      <PageHeader title={title} lead={doc.lead} trail={trailFor(path, page.title)}>
+        <DocBody doc={doc} />
+      </PageHeader>
     </article>
   );
 }

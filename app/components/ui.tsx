@@ -1,37 +1,59 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { Icon, type IconName } from "./icons";
+
+/*
+ * Building blocks of the original design, with its class names kept as written.
+ * Sizes are in rem against the 10px root set in app.css.
+ */
 
 type Crumb = { label: string; to?: string };
 
-/** Page title block: optional trail, a bold title over a hairline, and an optional lead paragraph. */
-export function PageHeader({ title, lead, trail }: { title: string; lead?: ReactNode; trail?: Crumb[] }) {
+/** The original section: a bold title over a hairline, then the body. */
+export function ContentSection({ title, id, children }: { title: ReactNode; id?: string; children: ReactNode }) {
   return (
-    <header className="mb-10">
-      {trail && trail.length > 0 && <Breadcrumbs trail={trail} />}
-      <h1 className="border-b border-rule pb-3 text-[1.375rem] font-bold leading-tight tracking-[-0.015em] text-balance">
-        {title}
-      </h1>
-      {lead && <p className="mt-5 text-lg leading-relaxed text-ink text-pretty">{lead}</p>}
-    </header>
+    <section id={id} className="w-full">
+      <h2 className="border-b border-gray-200 pb-3 mb-6">{title}</h2>
+      <div className="section-body text-base leading-relaxed">{children}</div>
+    </section>
   );
 }
 
-export function Breadcrumbs({ trail }: { trail: Crumb[] }) {
+/** Lead paragraph directly under a page's title. */
+export function Lead({ children }: { children: ReactNode }) {
+  return <p className="text-xl leading-relaxed text-gray-800 -mt-4 mb-12">{children}</p>;
+}
+
+/** A sub-section inside a page: a rule, then a larger heading. */
+export function SubSection({ title, id, center = false, children }: { title: string; id?: string; center?: boolean; children: ReactNode }) {
   return (
-    <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        {trail.map((c, i) => (
-          <li key={`${c.label}-${i}`} className="flex items-center gap-x-2">
-            {c.to ? (
-              <Link to={c.to} className="hover:text-ink hover:underline">
-                {c.label}
+    <div id={id} className="pt-8 border-t border-gray-200">
+      <h3 className={`mb-8 text-2xl ${center ? "text-center" : ""}`}>{title}</h3>
+      {children}
+    </div>
+  );
+}
+
+export function Breadcrumb({ trail }: { trail: Crumb[] }) {
+  return (
+    <nav aria-label="breadcrumb" className="mb-6 text-base">
+      <ol className="flex items-center flex-wrap gap-y-1 text-gray-600">
+        {trail.map((item, index) => (
+          <li key={`${item.label}-${index}`} className="flex items-center">
+            {item.to && index < trail.length - 1 ? (
+              <Link to={item.to} className="hover:underline hover:text-black">
+                {item.label}
               </Link>
             ) : (
-              <span aria-current="page" className="text-ink">
-                {c.label}
+              <span aria-current="page" className="font-semibold text-gray-800">
+                {item.label}
               </span>
             )}
-            {i < trail.length - 1 && <span aria-hidden="true" className="text-faint">/</span>}
+            {index < trail.length - 1 && (
+              <span className="mx-2" aria-hidden="true">
+                &rarr;
+              </span>
+            )}
           </li>
         ))}
       </ol>
@@ -39,71 +61,167 @@ export function Breadcrumbs({ trail }: { trail: Crumb[] }) {
   );
 }
 
-/** A titled section with the site's hairline heading. */
-export function Section({ title, id, children, aside }: { title: string; id?: string; children: ReactNode; aside?: ReactNode }) {
+/** Page title block used by every inner page: optional breadcrumb, the section title and the lead. */
+export function PageHeader({ title, lead, trail, children }: { title: string; lead?: ReactNode; trail?: Crumb[]; children: ReactNode }) {
   return (
-    <section id={id} className="mt-14 first:mt-0" aria-labelledby={id ? `${id}-h` : undefined}>
-      <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-rule pb-2">
-        <h2 id={id ? `${id}-h` : undefined} className="text-[1.0625rem] font-bold leading-snug">
-          {title}
-        </h2>
-        {aside && <div className="shrink-0 text-sm text-muted">{aside}</div>}
-      </div>
-      {children}
-    </section>
+    <>
+      {trail && trail.length > 2 && <Breadcrumb trail={trail} />}
+      <ContentSection title={title}>
+        {lead && <Lead>{lead}</Lead>}
+        {children}
+      </ContentSection>
+    </>
   );
 }
 
-export type ListEntry = { to: string; title: string; summary?: ReactNode; meta?: ReactNode; external?: boolean };
+/** "Learn More" style link with the original's trailing arrow. */
+export function ArrowLink({ to, children, className = "mt-4 flex items-center" }: { to: string; children: ReactNode; className?: string }) {
+  const cls = `text-blue-900 hover:underline font-semibold ${className}`;
+  const body = (
+    <>
+      {children}
+      <Icon name="arrow-right" className="w-4 h-4 ml-1" />
+    </>
+  );
+  return to.startsWith("http") ? (
+    <a href={to} className={cls} rel="noopener noreferrer" target="_blank">
+      {body}
+    </a>
+  ) : (
+    <Link to={to} className={cls} prefetch="intent">
+      {body}
+    </Link>
+  );
+}
 
-/** Press-style index: a title link, a line of description, separated by hairlines. No cards. */
-export function LinkList({ items, columns = 1 }: { items: ListEntry[]; columns?: 1 | 2 }) {
+/** The original "Pillars" card: icon in a circle, title, text and "Learn More". */
+export function SummaryCard({ icon, title, to, linkLabel = "Learn More", children }: { icon: IconName; title: string; to: string; linkLabel?: string; children?: ReactNode }) {
   return (
-    <ul className={columns === 2 ? "grid gap-x-10 sm:grid-cols-2" : ""}>
-      {items.map((item) => (
-        <li key={item.to + item.title} className={`border-b border-rule py-4 first:pt-0 last:border-b-0 ${columns === 2 ? "sm:[&:nth-child(2)]:pt-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-b-0" : ""}`}>
-          {item.meta && <p className="mb-1 text-sm text-muted">{item.meta}</p>}
-          {item.external ? (
-            <a href={item.to} className="font-semibold text-accent hover:underline" rel="noopener noreferrer" target="_blank">
-              {item.title}
-            </a>
-          ) : (
-            <Link to={item.to} className="font-semibold text-accent hover:underline" prefetch="intent">
-              {item.title}
-            </Link>
-          )}
-          {item.summary && <p className="mt-1 leading-relaxed text-muted">{item.summary}</p>}
-        </li>
-      ))}
-    </ul>
+    <div className="p-6 border border-gray-200 bg-gray-50/50 flex flex-col">
+      <div className="flex items-center gap-4 mb-3">
+        <div className="flex-shrink-0 w-12 h-12 bg-white border border-gray-200 rounded-full flex items-center justify-center">
+          <Icon name={icon} className="w-6 h-6 text-gray-700" />
+        </div>
+        <h3 className="text-xl">{title}</h3>
+      </div>
+      <p className="text-gray-700 flex-grow">{children}</p>
+      <ArrowLink to={to} className="mt-4 flex items-center self-start">
+        {linkLabel}
+        <span className="sr-only">: {title}</span>
+      </ArrowLink>
+    </div>
+  );
+}
+
+export function CardGrid({ children, columns = 2 }: { children: ReactNode; columns?: 2 | 3 }) {
+  return <div className={`grid grid-cols-1 ${columns === 3 ? "md:grid-cols-3" : "md:grid-cols-2"} gap-8`}>{children}</div>;
+}
+
+/** The original wide feature card: a large icon circle beside the text and an "Explore" link. */
+export function FeatureCard({ icon, to, linkLabel, children }: { icon: IconName; to: string; linkLabel: string; children: ReactNode }) {
+  return (
+    <div className="p-6 border border-gray-200 bg-gray-50/50 flex flex-col md:flex-row items-center gap-8">
+      <div className="flex-shrink-0">
+        <div className="w-24 h-24 bg-white border border-gray-200 rounded-full mx-auto flex items-center justify-center">
+          <Icon name={icon} className="w-12 h-12 text-gray-700" />
+        </div>
+      </div>
+      <div className="flex-grow">
+        <p className="mt-3 text-gray-700">{children}</p>
+        <ArrowLink to={to}>{linkLabel}</ArrowLink>
+      </div>
+    </div>
+  );
+}
+
+/** The original service item: icon circle on the left, title and text on the right. */
+export function ServiceItem({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start gap-4">
+      <div className="flex-shrink-0 w-12 h-12 bg-gray-100 border border-gray-200 rounded-full flex items-center justify-center">
+        <Icon name={icon} className="w-6 h-6 text-gray-700" />
+      </div>
+      <div>
+        <h3 className="mb-1">{title}</h3>
+        <p className="text-gray-700">{children}</p>
+      </div>
+    </div>
+  );
+}
+
+/** The original principle column: centred icon circle, title and text. */
+export function PrincipleCard({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
+  return (
+    <div className="text-center">
+      <div className="w-16 h-16 bg-gray-100 border border-gray-200 rounded-full mx-auto flex items-center justify-center mb-4">
+        <Icon name={icon} className="w-8 h-8 text-gray-700" />
+      </div>
+      <h3 className="mb-2">{title}</h3>
+      <p className="text-gray-600">{children}</p>
+    </div>
+  );
+}
+
+/** Boxed, centred statement used for notices inside a page. */
+export function Callout({ title, children }: { title?: string; children: ReactNode }) {
+  return (
+    <div className="p-8 border border-gray-200 bg-gray-50/50 text-center">
+      {title && <h3 className="mb-4 text-2xl">{title}</h3>}
+      <div className="max-w-3xl mx-auto text-gray-800 space-y-4">{children}</div>
+    </div>
+  );
+}
+
+/** The original link list item with a chain icon. */
+export function ListLink({ to, children }: { to: string; children: ReactNode }) {
+  const cls = "text-blue-900 hover:underline inline-flex items-center";
+  const body = (
+    <>
+      <Icon name="link-2" className="w-4 h-4 mr-2 flex-shrink-0" />
+      {children}
+    </>
+  );
+  return (
+    <li>
+      {to.startsWith("http") ? (
+        <a href={to} className={cls} rel="noopener noreferrer" target="_blank">
+          {body}
+        </a>
+      ) : (
+        <Link to={to} className={cls} prefetch="intent">
+          {body}
+        </Link>
+      )}
+    </li>
   );
 }
 
 /** Key and value rows, used for fact sheets and contact details. */
 export function Facts({ rows }: { rows: [label: string, value: ReactNode][] }) {
   return (
-    <dl className="divide-y divide-rule border-b border-rule">
+    <dl className="border-t border-gray-200">
       {rows.map(([label, value]) => (
-        <div key={label} className="grid gap-1 py-3 sm:grid-cols-[14rem_1fr] sm:gap-6">
-          <dt className="text-sm font-semibold text-muted">{label}</dt>
-          <dd>{value}</dd>
+        <div key={label} className="grid grid-cols-1 md:grid-cols-[20rem_1fr] gap-x-8 gap-y-1 py-3 border-b border-gray-200">
+          <dt className="font-semibold text-gray-800">{label}</dt>
+          <dd className="text-gray-700">{value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-export type Column<T> = { header: string; cell: (row: T) => ReactNode; align?: "left" | "right"; className?: string };
+export type Column<T> = { header: string; cell: (row: T) => ReactNode; align?: "left" | "right"; mono?: boolean };
 
+/** The original table: bold headers over a grey rule, hairline rows, monospace figures. */
 export function DataTable<T>({ columns, rows, caption, rowKey }: { columns: Column<T>[]; rows: T[]; caption?: string; rowKey: (row: T) => string }) {
   return (
-    <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <table className="w-full min-w-[32rem] border-collapse text-[0.9375rem]">
-        {caption && <caption className="mb-2 text-left text-sm text-muted">{caption}</caption>}
-        <thead>
-          <tr className="border-b border-ink/70">
+    <div className="overflow-x-auto">
+      <table className="min-w-full text-base">
+        {caption && <caption className="mb-2 text-left text-gray-600">{caption}</caption>}
+        <thead className="border-b border-gray-300">
+          <tr>
             {columns.map((c) => (
-              <th key={c.header} scope="col" className={`py-2 pr-4 font-semibold last:pr-0 ${c.align === "right" ? "text-right" : "text-left"} ${c.className ?? ""}`}>
+              <th key={c.header} scope="col" className={`font-bold p-3 ${c.align === "right" ? "text-right" : "text-left"}`}>
                 {c.header}
               </th>
             ))}
@@ -111,9 +229,9 @@ export function DataTable<T>({ columns, rows, caption, rowKey }: { columns: Colu
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="border-b border-rule">
+            <tr key={rowKey(row)} className="border-b border-gray-200">
               {columns.map((c) => (
-                <td key={c.header} className={`py-2.5 pr-4 align-top last:pr-0 ${c.align === "right" ? "text-right tabular-nums" : "text-left"} ${c.className ?? ""}`}>
+                <td key={c.header} className={`p-3 align-top ${c.align === "right" ? "text-right" : "text-left"} ${c.mono ? "font-mono" : ""}`}>
                   {c.cell(row)}
                 </td>
               ))}
@@ -126,13 +244,13 @@ export function DataTable<T>({ columns, rows, caption, rowKey }: { columns: Colu
 }
 
 /** Small print under a table or section. */
-export function Note({ children }: { children: ReactNode }) {
-  return <p className="mt-4 text-sm leading-relaxed text-muted">{children}</p>;
+export function Note({ children, align = "left" }: { children: ReactNode; align?: "left" | "right" }) {
+  return <p className={`text-sm text-gray-500 ${align === "right" ? "text-right" : ""}`}>{children}</p>;
 }
 
 export function TextLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="link" prefetch="intent">
+    <Link to={to} className="text-blue-900 hover:underline" prefetch="intent">
       {children}
     </Link>
   );
@@ -140,22 +258,22 @@ export function TextLink({ to, children }: { to: string; children: ReactNode }) 
 
 export function Mail({ box, children }: { box: string; children?: ReactNode }) {
   return (
-    <a className="link" href={`mailto:${box}`}>
+    <a className="text-blue-900 hover:underline" href={`mailto:${box}`}>
       {children ?? box}
     </a>
   );
 }
 
-/** Two-column list of short titled points, used instead of icon cards. */
-export function Points({ items }: { items: { title: string; text: ReactNode }[] }) {
+/** The original article card: byline, title, summary and "Read More". */
+export function ArticleCard({ byline, title, summary, to }: { byline: ReactNode; title: string; summary: string; to: string }) {
   return (
-    <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
-      {items.map((it) => (
-        <div key={it.title}>
-          <dt className="font-semibold">{it.title}</dt>
-          <dd className="mt-1 leading-relaxed text-muted">{it.text}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="p-6 border border-gray-200 bg-gray-50/50">
+      <p className="text-sm text-gray-500">{byline}</p>
+      <h3 className="mt-1 text-2xl">{title}</h3>
+      <p className="mt-3 text-gray-700">{summary}</p>
+      <ArrowLink to={to}>
+        Read More<span className="sr-only">: {title}</span>
+      </ArrowLink>
+    </div>
   );
 }

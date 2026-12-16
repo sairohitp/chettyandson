@@ -1,193 +1,153 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { FIRM } from "~/content/firm";
+import { toRoman } from "~/lib/format";
 import { NAV, SITE, type NavGroup } from "~/lib/site";
-import { SearchDialog } from "./SearchDialog";
+import { Icon } from "./icons";
 
+/** The original header: centred wordmark, a search icon that opens a rounded field, and a hover menu. */
 export function Header() {
-  const [open, setOpen] = useState<string | null>(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const hoverTimer = useRef<number | undefined>(undefined);
+  const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  const [isSearchVisible, setIsSearchVisible] = useState(false);
+  const [query, setQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const location = useLocation();
-  const panelId = useId();
+  const navigate = useNavigate();
 
-  // Close everything on navigation.
   useEffect(() => {
-    setOpen(null);
-    setMobileOpen(false);
+    setActiveMenu(null);
+    setIsSearchVisible(false);
   }, [location.pathname, location.search]);
 
-  // Escape closes the menu; Ctrl/Cmd+K opens search.
+  useEffect(() => {
+    if (isSearchVisible) searchInputRef.current?.focus();
+  }, [isSearchVisible]);
+
+  // Escape closes the menu and the search field; Ctrl or Cmd + K opens search.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setOpen(null);
-        setMobileOpen(false);
+        setActiveMenu(null);
+        setIsSearchVisible(false);
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setSearchOpen(true);
+        setActiveMenu(null);
+        setIsSearchVisible(true);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => {
-    document.documentElement.style.overflow = mobileOpen ? "hidden" : "";
-  }, [mobileOpen]);
-
-  const hoverOpen = (label: string) => {
-    window.clearTimeout(hoverTimer.current);
-    hoverTimer.current = window.setTimeout(() => setOpen(label), 90);
-  };
-  const hoverClose = () => {
-    window.clearTimeout(hoverTimer.current);
-    hoverTimer.current = window.setTimeout(() => setOpen(null), 150);
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = query.trim();
+    if (!q) return;
+    navigate(`/search?q=${encodeURIComponent(q)}`);
+    setQuery("");
+    setIsSearchVisible(false);
   };
 
-  const active = NAV.find((g) => g.label === open);
+  const menu = NAV.find((g) => g.label === activeMenu);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-rule bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85" onMouseLeave={hoverClose}>
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:bg-paper focus:px-3 focus:py-2">
+    <header className="w-full sticky top-0 bg-white/95 backdrop-blur-md z-50" onMouseLeave={() => setActiveMenu(null)}>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:bg-white focus:px-3 focus:py-2 text-base">
         Skip to content
       </a>
-      <div className="mx-auto grid max-w-page grid-cols-[1fr_auto_1fr] items-center px-4 py-4 sm:px-6 md:py-5">
-        <div className="flex items-center">
-          <button
-            type="button"
-            className="-ml-2 inline-flex min-h-11 items-center gap-2 px-2 text-sm font-medium md:hidden"
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-menu"
-            onClick={() => setMobileOpen((v) => !v)}
-          >
-            <MenuGlyph open={mobileOpen} />
-            {mobileOpen ? "Close" : "Menu"}
-          </button>
-        </div>
-
-        <Link to="/" className="text-center leading-none" aria-label={`${SITE.name}, home`}>
-          <span className="block text-[1.375rem] font-bold tracking-[-0.02em] md:text-2xl">{SITE.name}</span>
-          <span className="mt-1.5 block text-xs tracking-[0.18em] text-muted">{FIRM.founded ? `EST. ${FIRM.founded}` : "MUMBAI"}</span>
-        </Link>
-
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            className="-mr-2 inline-flex min-h-11 items-center gap-2 px-2 text-sm text-muted hover:text-ink"
-            aria-label="Search the site"
-          >
-            <SearchGlyph />
-            <span className="hidden lg:inline">Search</span>
-            <kbd className="hidden rounded border border-rule px-1.5 py-0.5 font-sans text-xs text-faint lg:inline">Ctrl K</kbd>
-          </button>
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="relative flex items-center justify-center text-center py-6">
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 h-full flex items-center">
+            {isSearchVisible ? (
+              <form role="search" onSubmit={handleSearch} className="flex items-center bg-white border border-gray-300 rounded-full shadow-sm">
+                <label htmlFor="site-search" className="sr-only">
+                  Search the site
+                </label>
+                <input
+                  id="site-search"
+                  ref={searchInputRef}
+                  type="search"
+                  placeholder="Search..."
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="pl-4 pr-2 py-2 text-base w-56 max-w-[40vw] bg-transparent rounded-full focus:outline-none"
+                />
+                <button type="submit" className="px-2 text-gray-500 hover:text-black" aria-label="Submit search">
+                  <Icon name="search" className="w-5 h-5" />
+                </button>
+                <button type="button" onClick={() => setIsSearchVisible(false)} className="pr-3 pl-1 text-gray-500 hover:text-black" aria-label="Close search">
+                  <Icon name="x" className="w-5 h-5" />
+                </button>
+              </form>
+            ) : (
+              <button type="button" onClick={() => setIsSearchVisible(true)} className="text-gray-500 hover:text-black p-2" aria-label="Open search">
+                <Icon name="search" className="w-6 h-6" />
+              </button>
+            )}
+          </div>
+          <div className="flex flex-col items-center">
+            <Link to="/" className="text-gray-900" aria-label={`${SITE.name}, home`}>
+              <h1>{SITE.name}</h1>
+              {/* The original read "EST. MCMLXX"; the year shows once the firm confirms it in content/firm.ts. */}
+              <p className="text-base text-gray-500 mt-2">{FIRM.founded ? `EST. ${toRoman(FIRM.founded)}` : "MUMBAI"}</p>
+            </Link>
+          </div>
         </div>
       </div>
-
-      {/* Desktop navigation */}
-      <nav aria-label="Main" className="hidden border-t border-rule md:block">
-        <ul className="mx-auto flex max-w-page items-center justify-center px-6">
-          {NAV.map((group) => (
-            <li key={group.label} onMouseEnter={() => hoverOpen(group.label)}>
-              <button
-                type="button"
-                className={`px-3 py-3 text-[0.9375rem] transition-colors ${open === group.label ? "text-ink" : "text-muted hover:text-ink"}`}
-                aria-expanded={open === group.label}
-                aria-controls={panelId}
-                onClick={() => setOpen((cur) => (cur === group.label ? null : group.label))}
+      <div className="w-full border-t border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-6">
+          <nav aria-label="Main" className="flex items-center justify-center flex-wrap">
+            {NAV.map((group) => (
+              <Link
+                key={group.label}
+                to={group.path}
+                prefetch="intent"
+                onMouseEnter={() => {
+                  setActiveMenu(group.label);
+                  setIsSearchVisible(false);
+                }}
+                onFocus={() => setActiveMenu(group.label)}
+                aria-expanded={activeMenu === group.label}
+                className="px-3 py-2 text-lg text-gray-600 hover:text-black transition-colors duration-200"
               >
                 {group.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      {active && (
-        <div
-          id={panelId}
-          className="absolute inset-x-0 top-full hidden border-b border-rule bg-paper shadow-[0_12px_24px_-16px_rgba(0,0,0,0.18)] md:block"
-          onMouseEnter={() => window.clearTimeout(hoverTimer.current)}
-        >
-          <MegaPanel group={active} />
-        </div>
-      )}
-
-      {/* Mobile navigation */}
-      {mobileOpen && (
-        <div id="mobile-menu" className="absolute inset-x-0 top-full h-[calc(100dvh-4.75rem)] overflow-y-auto border-t border-rule bg-paper md:hidden">
-          <nav aria-label="Main" className="px-4 pb-16 pt-2">
-            {NAV.map((group) => (
-              <details key={group.label} className="group border-b border-rule">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">
-                  {group.label}
-                  <span aria-hidden="true" className="text-xl font-normal text-muted transition-transform group-open:rotate-45">+</span>
-                </summary>
-                {group.columns.map((col) => (
-                  <div key={col.heading} className="pb-4">
-                    {group.columns.length > 1 && <p className="pb-1 text-sm text-muted">{col.heading}</p>}
-                    <ul>
-                      {col.pages.map((page) => (
-                        <li key={page.path}>
-                          <NavLink to={page.path} className="flex min-h-11 items-center text-accent aria-[current=page]:font-semibold">
-                            {page.title}
-                          </NavLink>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </details>
+              </Link>
             ))}
           </nav>
         </div>
+      </div>
+      {menu && (
+        <div className="absolute top-full left-0 w-full bg-white/95 backdrop-blur-md border-b border-l border-r border-gray-200">
+          <div className="max-w-7xl mx-auto px-6 py-6">
+            <SubMenu group={menu} />
+          </div>
+        </div>
       )}
-
-      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
     </header>
   );
 }
 
-function MegaPanel({ group }: { group: NavGroup }) {
-  const cols = group.columns.length;
+const GRID_COLS = { 1: "", 2: "grid grid-cols-2 gap-x-8", 3: "grid grid-cols-3 gap-x-8", 4: "grid grid-cols-4 gap-x-8" } as const;
+
+function SubMenu({ group }: { group: NavGroup }) {
+  const cols = Math.min(group.columns.length, 4) as 1 | 2 | 3 | 4;
   return (
-    <div className="mx-auto max-w-page px-6 py-7">
-      <div className={`grid gap-x-12 gap-y-6 ${cols === 4 ? "grid-cols-4" : cols === 3 ? "grid-cols-3" : cols === 2 ? "grid-cols-2" : "grid-cols-1"} ${cols === 1 ? "max-w-sm" : ""} mx-auto w-fit`}>
-        {group.columns.map((col) => (
-          <div key={col.heading} className="min-w-52">
-            <p className="mb-3 border-b border-rule pb-2 text-sm font-bold">{col.heading}</p>
-            <ul className="space-y-1.5">
-              {col.pages.map((page) => (
-                <li key={page.path}>
-                  <NavLink to={page.path} prefetch="intent" className="block py-0.5 text-[0.9375rem] text-ink/85 hover:text-accent hover:underline aria-[current=page]:font-semibold aria-[current=page]:text-accent">
-                    {page.title}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+    <div className={GRID_COLS[cols]}>
+      {group.columns.map((col) => (
+        <div key={col.heading}>
+          <h3 className="text-black border-b border-gray-200 pb-2 mb-3">{col.heading}</h3>
+          <ul className="space-y-2 text-base">
+            {col.pages.map((page) => (
+              <li key={page.path}>
+                <NavLink to={page.path} prefetch="intent" className="block py-1 text-gray-700 hover:text-black hover:underline text-left">
+                  {page.title}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
-  );
-}
-
-function SearchGlyph() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" />
-    </svg>
-  );
-}
-
-function MenuGlyph({ open }: { open: boolean }) {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
-      {open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-    </svg>
   );
 }

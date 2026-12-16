@@ -3,7 +3,8 @@ import { useNavigation } from "react-router";
 import { STATIC_SITE } from "~/lib/target";
 import { HONEYPOT } from "~/lib/topics";
 
-const control = "mt-1 block w-full border border-rule-strong bg-white px-3 text-base text-ink aria-invalid:border-down";
+/** The original form control. */
+const control = "text-base w-full px-4 py-2 border border-gray-300 rounded-sm focus:outline-none focus:ring-2 focus:ring-blue-900 aria-invalid:border-red-700";
 
 type FieldProps = {
   name: string;
@@ -25,17 +26,17 @@ export function Field({ name, label, error, hint, required, defaultValue, type =
   const common = { id, name, required, defaultValue, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy };
   return (
     <div>
-      <label htmlFor={id} className="text-sm font-semibold">
+      <label htmlFor={id} className="block text-base font-semibold mb-2">
         {label}
-        {!required && <span className="font-normal text-muted"> (optional)</span>}
+        {!required && <span className="text-xs font-normal text-gray-500"> (optional)</span>}
       </label>
       {hint && (
-        <p id={`${id}-hint`} className="mt-0.5 text-sm text-muted">
+        <p id={`${id}-hint`} className="-mt-1 mb-2 text-sm text-gray-500">
           {hint}
         </p>
       )}
       {options ? (
-        <select {...common} className={`${control} min-h-11`}>
+        <select {...common} className={control}>
           <option value="">Choose one</option>
           {options.map((o) => (
             <option key={o.value} value={o.value}>
@@ -44,12 +45,12 @@ export function Field({ name, label, error, hint, required, defaultValue, type =
           ))}
         </select>
       ) : rows ? (
-        <textarea {...common} rows={rows} className={`${control} py-2 leading-relaxed`} />
+        <textarea {...common} rows={rows} className={`${control} leading-relaxed`} />
       ) : (
-        <input {...common} type={type} autoComplete={autoComplete} className={`${control} min-h-11`} />
+        <input {...common} type={type} autoComplete={autoComplete} className={control} />
       )}
       {error && (
-        <p id={`${id}-error`} className="mt-1 text-sm text-down">
+        <p id={`${id}-error`} className="mt-1 text-sm font-semibold text-red-700">
           {error}
         </p>
       )}
@@ -73,10 +74,10 @@ export function Submit({ children, pendingLabel = "Sending" }: { children: React
   if (STATIC_SITE) {
     return (
       <div className="space-y-3">
-        <p className="border border-rule bg-wash px-4 py-3 text-sm leading-relaxed">
+        <p className="p-4 border border-gray-200 bg-gray-50/50 text-gray-700">
           Forms are switched off on this static copy of the site, which is hosted on GitHub Pages and has no server to receive messages.
         </p>
-        <button type="submit" disabled className="inline-flex min-h-11 w-full items-center justify-center bg-accent px-6 font-semibold text-white opacity-50 sm:w-auto">
+        <button type="submit" disabled className="w-full bg-blue-900 text-white font-semibold px-6 py-3 rounded-sm text-lg opacity-50">
           {children}
         </button>
       </div>
@@ -86,7 +87,7 @@ export function Submit({ children, pendingLabel = "Sending" }: { children: React
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex min-h-11 w-full items-center justify-center bg-accent px-6 font-semibold text-white transition-colors hover:bg-[#172f73] active:translate-y-px disabled:opacity-70 sm:w-auto"
+      className="w-full bg-blue-900 text-white font-semibold px-6 py-3 rounded-sm hover:bg-black transition-colors duration-200 text-lg disabled:opacity-70"
     >
       {pending ? pendingLabel : children}
     </button>
@@ -95,7 +96,7 @@ export function Submit({ children, pendingLabel = "Sending" }: { children: React
 
 export function FormNotice({ tone, children }: { tone: "ok" | "error"; children: ReactNode }) {
   return (
-    <div role={tone === "ok" ? "status" : "alert"} className={`border px-4 py-3 ${tone === "ok" ? "border-up/40 bg-up/5" : "border-down/40 bg-down/5"}`}>
+    <div role={tone === "ok" ? "status" : "alert"} className={`p-6 border border-gray-200 bg-gray-50/50 ${tone === "ok" ? "text-green-800" : "font-semibold text-red-900"}`}>
       {children}
     </div>
   );

@@ -11,10 +11,11 @@ Website for Chetty & Son, an Indian investment bank and financial-services group
 - Server-rendered pages for every business (investment banking, global markets, research, banking, wealth, asset management, private markets, advisory), six client platforms, insights, the firm and its legal and regulatory pages
 - Firm facts (legal name, registrations, leadership, addresses, email domain) kept in one file, `app/content/firm.ts`; pages show nothing that has not been supplied
 - Live market quotes from Twelve Data, fetched on the server and cached in D1 for 15 minutes; if the provider fails, the last good copy is shown and marked, and prices are never estimated
-- World clock with exchange status for Mumbai, Singapore, Dubai, London and New York, including the Singapore Exchange lunch break
+- The original design kept as written: 10px root scale, Inter, Feather icons, hover mega menu, icon cards, Global Operations clock cards and Market Snapshot tiles
+- Global Operations cards for Mumbai, Bengaluru, Delhi, Singapore, Dubai and London, with live local time and exchange status, including the Singapore Exchange lunch break
 - NYSE holidays computed from the exchange's rules
 - Contact, feedback, security and subscription forms, validated on the server and stored in Cloudflare D1, with a daily job that deletes submissions after 12 months
-- Site search with a Ctrl K or Cmd K panel, a sitemap page, sitemap.xml and robots.txt
+- Site search from the header's search icon (or Ctrl K / Cmd K), a sitemap page, sitemap.xml and robots.txt
 - No cookies, no analytics, self-hosted typeface
 
 ### Tech stack

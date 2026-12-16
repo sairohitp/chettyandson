@@ -24,6 +24,11 @@ export const FIRM = {
   complianceOfficer: null as Officer | null,
   /** Street and district for each location, keyed by city name. */
   addresses: {} as Record<string, string>,
+  /**
+   * Office hours in local time, Monday to Friday, shown as the "Office Hours" row on the home page's
+   * Global Operations cards (the original design read 09:00 to 21:00). The row is hidden until this is set.
+   */
+  officeHours: null as { open: string; close: string } | null,
 };
 
 export const email = (box: string): string | null => (FIRM.emailDomain ? `${box}@${FIRM.emailDomain}` : null);
@@ -64,6 +69,8 @@ export function launchGaps(): string[] {
   if (FIRM.leadership.length === 0) gaps.push("Leadership names and roles (ownership and governance page).");
   if (!FIRM.grievanceOfficer) gaps.push("Grievance officer's name and email (grievance redressal page).");
   if (!FIRM.complianceOfficer) gaps.push("Compliance officer's name and email (regulatory disclosures and grievance redressal).");
+  if (!FIRM.founded) gaps.push("Founding year, shown under the wordmark as in the original design (EST. MCMLXX for 1970).");
+  if (!FIRM.officeHours) gaps.push("Office hours, shown on the home page's Global Operations cards.");
   for (const l of LOCATIONS) if (!FIRM.addresses[l.city]) gaps.push(`Address for ${l.city}, or confirmation that it has no public address.`);
   return gaps;
 }

@@ -3,7 +3,8 @@ import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration }
 import type { Route } from "./+types/root";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
-import { PageHeader, TextLink } from "./components/ui";
+import { Icon } from "./components/icons";
+import { ContentSection, TextLink } from "./components/ui";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [{ rel: "icon", href: `${import.meta.env.BASE_URL}favicon.svg`, type: "image/svg+xml" }];
@@ -18,9 +19,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body className="flex min-h-dvh flex-col">
+      <body className="font-sans min-h-screen flex flex-col">
         <Header />
-        <main id="main" className="mx-auto w-full max-w-page flex-1 px-4 pt-10 sm:px-6 md:pt-14">
+        <main id="main" className="flex-grow w-full max-w-7xl mx-auto px-6 py-12">
           {children}
         </main>
         <Footer />
@@ -51,17 +52,22 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const stack = import.meta.env.DEV && error instanceof Error ? error.stack : undefined;
 
   return (
-    <div className="mx-auto max-w-read">
+    <>
       <title>{`${title} | Chetty & Son`}</title>
-      <PageHeader title={title} lead={detail} />
-      <p>
-        Return to the <TextLink to="/">home page</TextLink>, search with Ctrl K, or browse the <TextLink to="/sitemap">sitemap</TextLink>.
-      </p>
-      {stack && (
-        <pre className="mt-8 overflow-x-auto bg-wash p-4 text-xs">
-          <code>{stack}</code>
-        </pre>
-      )}
-    </div>
+      <ContentSection title={title}>
+        <div className="text-center text-gray-600 pt-8">
+          <Icon name="search" className="w-12 h-12 mx-auto mb-4" />
+          <p className="text-lg">{detail}</p>
+          <p className="text-base mt-2">
+            Return to the <TextLink to="/">home page</TextLink>, use the search icon at the top of the page, or browse the <TextLink to="/sitemap">sitemap</TextLink>.
+          </p>
+        </div>
+        {stack && (
+          <pre className="mt-8 overflow-x-auto bg-gray-50 p-4 text-xs text-left">
+            <code>{stack}</code>
+          </pre>
+        )}
+      </ContentSection>
+    </>
   );
 }

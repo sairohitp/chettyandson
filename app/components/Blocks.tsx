@@ -2,7 +2,8 @@ import { Fragment, useId, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { INLINE_LINK, type Block, type Doc } from "~/content/doc";
 import { pageByPath } from "~/lib/site";
-import { DataTable, Facts, LinkList, Note, Points, Section } from "./ui";
+import { iconForPage, iconForTitle } from "./iconFor";
+import { CardGrid, DataTable, Facts, ListLink, Note, ServiceItem, SubSection, SummaryCard } from "./ui";
 
 /** Renders text with [label](href) links. */
 export function Inline({ text }: { text: string }) {
@@ -14,11 +15,11 @@ export function Inline({ text }: { text: string }) {
     if (at > last) out.push(text.slice(last, at));
     out.push(
       href.startsWith("/") ? (
-        <Link key={at} to={href} className="link" prefetch="intent">
+        <Link key={at} to={href} className="text-blue-900 hover:underline" prefetch="intent">
           {label}
         </Link>
       ) : (
-        <a key={at} href={href} className="link" {...(href.startsWith("http") ? { rel: "noopener noreferrer", target: "_blank" } : {})}>
+        <a key={at} href={href} className="text-blue-900 hover:underline" {...(href.startsWith("http") ? { rel: "noopener noreferrer", target: "_blank" } : {})}>
           {label}
         </a>
       ),
@@ -29,19 +30,36 @@ export function Inline({ text }: { text: string }) {
   return <>{out}</>;
 }
 
+/** Cards for a list of pages, as in the original "Pillars" grid. */
+export function PageCards({ paths }: { paths: string[] }) {
+  return (
+    <CardGrid>
+      {paths.map((path) => {
+        const page = pageByPath(path);
+        const title = page?.title ?? path;
+        return (
+          <SummaryCard key={path} icon={iconForPage(path, title)} title={title} to={path}>
+            {page?.summary}
+          </SummaryCard>
+        );
+      })}
+    </CardGrid>
+  );
+}
+
 function BlockView({ block }: { block: Block }) {
   if (typeof block === "string") {
     return (
-      <p className="leading-relaxed text-pretty">
+      <p className="text-gray-800">
         <Inline text={block} />
       </p>
     );
   }
   if ("list" in block) {
     return (
-      <ul className="list-disc space-y-2 pl-5 marker:text-faint">
+      <ul className="list-disc pl-6 space-y-2 text-gray-700">
         {block.list.map((t) => (
-          <li key={t} className="leading-relaxed">
+          <li key={t}>
             <Inline text={t} />
           </li>
         ))}
@@ -50,30 +68,41 @@ function BlockView({ block }: { block: Block }) {
   }
   if ("steps" in block) {
     return (
-      <ol className="list-decimal space-y-2 pl-5 marker:text-muted">
+      <ol className="list-decimal pl-6 space-y-2 text-gray-700">
         {block.steps.map((t) => (
-          <li key={t} className="pl-1 leading-relaxed">
+          <li key={t} className="pl-1">
             <Inline text={t} />
           </li>
         ))}
       </ol>
     );
   }
-  if ("points" in block) return <Points items={block.points.map((p) => ({ title: p.title, text: <Inline text={p.text} /> }))} />;
-  if ("facts" in block) return <Facts rows={block.facts.map(([k, v]) => [k, <Inline key={k} text={v} />])} />;
-  if ("pages" in block) {
+  if ("points" in block) {
     return (
-      <LinkList
-        columns={block.pages.length > 3 ? 2 : 1}
-        items={block.pages.map((path) => {
-          const page = pageByPath(path);
-          return { to: path, title: page?.title ?? path, summary: page?.summary };
-        })}
-      />
+      <div className={`grid grid-cols-1 ${block.points.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"} gap-8`}>
+        {block.points.map((p) => (
+          <ServiceItem key={p.title} icon={iconForTitle(p.title)} title={p.title}>
+            <Inline text={p.text} />
+          </ServiceItem>
+        ))}
+      </div>
     );
   }
+  if ("facts" in block) return <Facts rows={block.facts.map(([k, v]) => [k, <Inline key={k} text={v} />])} />;
+  if ("pages" in block) return <PageCards paths={block.pages} />;
   if ("links" in block) {
-    return <LinkList items={block.links.map((l) => ({ to: l.href, title: l.title, summary: l.text, external: l.href.startsWith("http") }))} />;
+    return (
+      <ul className="space-y-4">
+        {block.links.map((l) => (
+          <li key={l.href} className="pb-4 border-b border-gray-200 last:border-b-0">
+            <ul>
+              <ListLink to={l.href}>{l.title}</ListLink>
+            </ul>
+            {l.text && <p className="text-gray-700 mt-1">{l.text}</p>}
+          </li>
+        ))}
+      </ul>
+    );
   }
   if ("table" in block) {
     const { head, rows, numeric = [], caption } = block.table;
@@ -85,6 +114,7 @@ function BlockView({ block }: { block: Block }) {
         columns={head.map((h, c) => ({
           header: h,
           align: numeric.includes(c) ? ("right" as const) : ("left" as const),
+          mono: numeric.includes(c),
           cell: (r: { cells: string[] }) => <Inline text={r.cells[c] ?? ""} />,
         }))}
       />
@@ -101,24 +131,25 @@ function BlockView({ block }: { block: Block }) {
   return null;
 }
 
+/** A page's sections, each under the original's ruled sub-heading, then related pages as cards. */
 export function DocBody({ doc }: { doc: Doc }) {
   return (
     <>
       {doc.sections.map((s) => (
-        <Section key={s.title} title={s.title} id={slug(s.title)}>
-          <div className="space-y-5">
+        <SubSection key={s.title} title={s.title} id={slug(s.title)}>
+          <div className="space-y-6">
             {s.blocks.map((b, i) => (
               <Fragment key={i}>
                 <BlockView block={b} />
               </Fragment>
             ))}
           </div>
-        </Section>
+        </SubSection>
       ))}
       {doc.related && doc.related.length > 0 && (
-        <Section title="Related pages" id="related">
-          <BlockView block={{ pages: doc.related }} />
-        </Section>
+        <SubSection title="Related Pages" id="related">
+          <PageCards paths={doc.related} />
+        </SubSection>
       )}
     </>
   );
@@ -147,8 +178,10 @@ function GrowthCalculator() {
   const paidIn = v.initial + v.monthly * Math.round(v.years * 12);
   const fmt = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 0 });
   const field = (key: keyof typeof v, label: string, step: number, max: number) => (
-    <label htmlFor={`${id}-${key}`} className="block">
-      <span className="text-sm font-semibold text-muted">{label}</span>
+    <div>
+      <label htmlFor={`${id}-${key}`} className="block text-base font-semibold mb-2">
+        {label}
+      </label>
       <input
         id={`${id}-${key}`}
         type="number"
@@ -161,23 +194,25 @@ function GrowthCalculator() {
           const n = Number(e.target.value);
           setV((s) => ({ ...s, [key]: Number.isFinite(n) ? Math.min(Math.max(n, 0), max) : 0 }));
         }}
-        className="figures mt-1 block min-h-11 w-full border border-rule-strong bg-white px-3 text-base"
+        className="text-base w-full px-4 py-2 border border-gray-300 rounded-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-900"
       />
-    </label>
+    </div>
   );
   return (
-    <div className="border border-rule p-5">
-      <div className="grid gap-4 sm:grid-cols-4">
+    <div className="p-6 border border-gray-200 bg-gray-50/50">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {field("initial", "Initial amount", 1000, 1e9)}
         {field("monthly", "Monthly addition", 100, 1e7)}
         {field("rate", "Annual return, %", 0.5, 30)}
         {field("years", "Years", 1, 60)}
       </div>
-      <p className="mt-5 text-lg" aria-live="polite">
-        Ending value <strong className="figures">{fmt(fv)}</strong>
-        <span className="text-muted">, of which {fmt(paidIn)} paid in and {fmt(fv - paidIn)} growth.</span>
+      <p className="mt-6 text-xl" aria-live="polite">
+        Ending value <strong className="font-mono">{fmt(fv)}</strong>
+        <span className="text-gray-600">, of which {fmt(paidIn)} paid in and {fmt(fv - paidIn)} growth.</span>
       </p>
-      <Note>Assumes a constant return compounded monthly, with additions at the end of each month and no fees or taxes. Real returns vary from year to year and can be negative.</Note>
+      <div className="mt-4">
+        <Note>Assumes a constant return compounded monthly, with additions at the end of each month and no fees or taxes. Real returns vary from year to year and can be negative.</Note>
+      </div>
     </div>
   );
 }
