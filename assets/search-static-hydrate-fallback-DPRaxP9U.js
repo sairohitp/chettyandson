@@ -1,0 +1,1 @@
+import{l as e,t}from"./jsx-runtime-BpTLAb3Y.js";var n=t(),r=e(function(){return(0,n.jsx)(`p`,{className:`text-base text-gray-600`,children:`Loading search`})});export{r as HydrateFallback};

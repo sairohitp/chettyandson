@@ -1,1 +1,0 @@
-import{l as e,t}from"./jsx-runtime-s87qt_Lf.js";var n=t(),r=e(function(){return(0,n.jsx)(`p`,{className:`mx-auto max-w-read text-muted`,children:`Loading search`})});export{r as HydrateFallback};

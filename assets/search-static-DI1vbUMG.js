@@ -1,1 +1,0 @@
-export{t as clientLoader}from"./search-static-yAEH6Lxw.js";
