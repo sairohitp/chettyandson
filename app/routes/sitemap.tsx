@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { PageHeader } from "~/components/ui";
 import { sortedArticles } from "~/content/insights";
+import { COMPANY_PAGES, EXCHANGE_PAGES, FUND_PAGES } from "~/content/docs/holdings";
 import { FOOTER_LINKS, NAV, PAGES, pageMeta, trailFor } from "~/lib/site";
 
 export const meta = () => pageMeta(PAGES.sitemap);
@@ -15,7 +16,7 @@ function SitemapSection({ title, items }: { title: string; items: Item[] }) {
       <ul className="space-y-2">
         {items.map((i) => (
           <li key={i.to}>
-            <Link to={i.to} className="text-blue-900 hover:underline text-left">
+            <Link to={i.to} className="ink-link text-left">
               {i.title}
             </Link>
           </li>
@@ -37,6 +38,16 @@ export default function Sitemap() {
       sections.push({ title: group.columns.length > 1 ? `${group.label}: ${col.heading}` : col.heading, items });
     });
   }
+  sections.push({ title: "Operating Companies", items: toItems(COMPANY_PAGES) });
+  sections.push({ title: "Mutual Funds", items: toItems(FUND_PAGES) });
+  sections.push({
+    title: "Investors, Markets & Education",
+    items: toItems([PAGES.commonStock, PAGES.annualMeeting, PAGES.secFilings, PAGES.navDividends, PAGES.downloads, ...EXCHANGE_PAGES, PAGES.courses, PAGES.events, PAGES.academic, PAGES.futures, PAGES.simulator, PAGES.tools, PAGES.challenge, PAGES.alerts, PAGES.videos, PAGES.podcasts]),
+  });
+  sections.push({
+    title: "Reference",
+    items: toItems([PAGES.fees, PAGES.findBroker, PAGES.membership, PAGES.toolsResources, PAGES.rulebooks, PAGES.ruleFilings, PAGES.notices, PAGES.guidance, PAGES.positionLimits, PAGES.registrar]),
+  });
   sections.push({ title: "Insights: Articles", items: sortedArticles().map((a) => ({ to: `/insights/articles/${a.id}`, title: a.title })) });
   sections.push({ title: "Legal & Utilities", items: [{ to: "/", title: "Home" }, ...toItems(FOOTER_LINKS)] });
 

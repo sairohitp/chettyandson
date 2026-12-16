@@ -45,7 +45,8 @@ function GlobalOperations({ selected, initialNow }: { selected: City; initialNow
   );
 }
 
-const DOT = { green: "bg-green-500", yellow: "bg-yellow-500", red: "bg-red-500" } as const;
+/** Black and white only: a solid dot when open, a half-filled dot when partly open, a ring when closed. */
+const DOT = { green: "bg-black border border-black", yellow: "border border-black bg-[linear-gradient(90deg,#111_50%,#fff_50%)]", red: "border border-black bg-white" } as const;
 
 function StatusCard({ city, now, isSelected }: { city: City; now: number; isSelected: boolean }) {
   const date = new Date(now);
@@ -55,11 +56,11 @@ function StatusCard({ city, now, isSelected }: { city: City; now: number; isSele
   const office = schedule ? scheduleOpen(schedule, date) : null;
   const officeLocal = schedule ? scheduleIn(schedule, city.timeZone, date) : null;
 
-  // As in the original: green when everything shown is open, yellow when part of it is, red when none is.
+  // As in the original: one state when everything shown is open, one when part of it is, one when none is.
   const states = office === null ? [marketOpen] : [office, marketOpen];
   const overall = states.every(Boolean) ? "green" : states.some(Boolean) || s.market === "break" ? "yellow" : "red";
 
-  const selectionClasses = isSelected ? "border-blue-900 ring-2 ring-blue-900/50 shadow-lg" : "border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300";
+  const selectionClasses = isSelected ? "border-black ring-2 ring-black shadow-lg" : "border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300";
 
   return (
     <Link
@@ -97,8 +98,8 @@ function StatusRow({ title, timeRange, isOpen }: { title: string; timeRange: str
         </p>
       </div>
       <div className="flex items-center gap-2" suppressHydrationWarning>
-        <div className={`w-2.5 h-2.5 rounded-full ${isOpen ? "bg-green-500" : "bg-red-500"}`}></div>
-        <span className={`font-semibold ${isOpen ? "text-green-700" : "text-red-700"}`}>{isOpen ? "Open" : "Closed"}</span>
+        <div className={`w-2.5 h-2.5 rounded-full border border-black ${isOpen ? "bg-black" : "bg-white"}`}></div>
+        <span className={`font-semibold ${isOpen ? "text-gray-900" : "text-gray-500"}`}>{isOpen ? "Open" : "Closed"}</span>
       </div>
     </div>
   );
@@ -196,7 +197,8 @@ const decimalsFor = (q: Quote, unit: Instrument["unit"]) => (unit === "percent" 
 function Tile({ instrument, quote, loading = false }: { instrument: Instrument; quote?: Quote; loading?: boolean }) {
   const { label, unit } = instrument;
   const d = quote ? decimalsFor(quote, unit) : 2;
-  const tone = !quote ? "text-gray-500" : quote.change > 0 ? "text-green-700" : quote.change < 0 ? "text-red-700" : "text-gray-500";
+  const tone = !quote || quote.change === 0 ? "text-gray-500" : "text-gray-900";
+  const arrow = !quote || quote.change === 0 ? "" : quote.change > 0 ? "\u25B2 " : "\u25BC ";
   return (
     <div className="p-4 border border-gray-200 bg-white text-center rounded-sm shadow-sm">
       <h4 className="font-semibold text-gray-800 text-sm truncate" title={quote?.name ?? label}>
@@ -209,8 +211,11 @@ function Tile({ instrument, quote, loading = false }: { instrument: Instrument; 
             {unit === "percent" ? "%" : ""}
           </p>
           <div className={`mt-1 text-sm font-semibold ${tone}`}>
-            <span>{formatSigned(quote.change, d)}</span>
-            <span className="ml-2">({formatPercent(quote.percentChange)})</span>
+            <span className="whitespace-nowrap">
+              <span aria-hidden="true">{arrow}</span>
+              {formatSigned(quote.change, d)}
+            </span>
+            <span className="ml-2 inline-block whitespace-nowrap">({formatPercent(quote.percentChange)})</span>
           </div>
         </>
       ) : loading ? (

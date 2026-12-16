@@ -29,7 +29,7 @@ export default function SearchPage() {
           <ul className="space-y-4">
             {hits.map((h) => (
               <li key={h.path} className="pb-4 border-b border-gray-200">
-                <Link to={h.path} prefetch="intent" className="text-blue-900 hover:underline text-xl font-semibold text-left">
+                <Link to={h.path} prefetch="intent" className="ink-link text-xl font-semibold text-left">
                   {h.title}
                 </Link>
                 <div className="text-sm text-gray-500 mt-1">{h.section}</div>
@@ -47,7 +47,7 @@ export default function SearchPage() {
                 <p className="text-lg">No results found for "{query}".</p>
                 <p className="text-base mt-2">
                   Please try a different search term, or browse the{" "}
-                  <Link to="/sitemap" className="text-blue-900 hover:underline">
+                  <Link to="/sitemap" className="ink-link">
                     sitemap
                   </Link>
                   .

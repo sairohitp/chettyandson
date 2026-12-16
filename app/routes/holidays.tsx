@@ -65,7 +65,7 @@ export default function Holidays({ loaderData }: Route.ComponentProps) {
       ))}
       <Note>
         Holidays are calculated from the exchange's standing rules and do not include early closes or unscheduled closures. Always confirm with the exchange's own calendar at{" "}
-        <a className="text-blue-900 hover:underline" href="https://www.nyse.com/trade/hours-calendars" rel="noopener noreferrer" target="_blank">
+        <a className="ink-link" href="https://www.nyse.com/trade/hours-calendars" rel="noopener noreferrer" target="_blank">
           nyse.com
         </a>
         . Current market status is shown on the <TextLink to="/">home page</TextLink>.

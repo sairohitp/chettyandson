@@ -4,6 +4,11 @@
  * Facts that only the firm can confirm (legal name, registrations, people, addresses) live in content/firm.ts.
  */
 
+import { COMPANY_PAGES, EXCHANGE_PAGES, FUND_PAGES } from "../content/docs/holdings";
+
+/** Pages generated from data: operating companies, mutual funds and exchange profiles. */
+const GENERATED_PAGES: Page[] = [...COMPANY_PAGES, ...FUND_PAGES, ...EXCHANGE_PAGES];
+
 export const SITE = {
   name: "Chetty & Son",
   description:
@@ -76,7 +81,53 @@ export const PAGES = {
   privateCapitalInsights: p("/insights/private-capital", "Private Capital", "Private credit and co-investment explained."),
   wealthInsights: p("/insights/wealth-and-family", "Wealth & Family", "Family offices, succession and long-term wealth."),
   press: p("/publications", "The C&S Press", "The Quarterly Review, The Global Ledger and The Chetty Compendium: our print publications.", ["publications", "journal", "newspaper", "encyclopedia", "print", "quarterly review", "global ledger", "compendium"]),
+  economicResearch: p("/insights/economic-research", "Economic Research", "Macroeconomic trends and global outlooks.", ["economy", "gdp", "macro"]),
+  productAnalysis: p("/insights/product-analysis", "Product Analysis", "Deep dives into specific asset classes.", ["treasury curve", "volatility"]),
+  marketCommentary: p("/insights/market-commentary", "Market Commentary", "Timely analysis of market-moving events.", ["cpi", "central bank", "fed"]),
+  tradeWars: p("/insights/trade-and-geopolitics", "Trade Wars & Geopolitics", "Analysis of tariffs and geopolitics.", ["tariffs", "trade"]),
+  esg: p("/insights/esg", "ESG & Sustainable Investing", "The growing role of sustainable investing.", ["green bonds", "governance", "sustainability"]),
+  digitalAssets: p("/insights/digital-assets", "Cryptocurrencies & Digital Assets", "An institutional take on digital assets.", ["bitcoin", "crypto", "digital assets"]),
   subscribe: p("/subscribe", "Email Updates", "Choose which insights and announcements we send you.", ["newsletter", "subscribe"]),
+
+  // Investments and investor relations
+  investments: p("/investments", "Investments", "The operating companies we own, our equity investments, our mutual funds and our venture arm.", ["holdings", "portfolio"]),
+  operatingCompanies: p("/investments/operating-companies", "Operating Companies", "The principal businesses Chetty & Son owns.", ["subsidiaries", "holding company"]),
+  equityInvestments: p("/investments/equity-investments", "Equity Investments", "Our active trading and investment division, across a multi-asset universe.", ["portfolio", "pet", "physical entity tokens", "trading"]),
+  mutualFunds: p("/investments/mutual-funds", "Mutual Funds", "Equity, debt and hybrid schemes managed to our value philosophy.", ["funds", "elss", "nav"]),
+  ventures: p("/private-markets/venture-capital", "Venture Capital", "Chetty & Son Ventures: seed and Series A capital for deep tech founders.", ["startups", "seed", "pitch"]),
+  investorRelations: p("/investor-relations", "Investor Relations", "Reports, filings, the annual meeting, stock information and investor contacts.", ["ir", "shareholders", "investor hub"]),
+  reports: p("/investor-relations/reports", "Annual & Interim Reports", "The firm's annual and interim reports by year.", ["annual report"]),
+  secFilings: p("/investor-relations/sec-filings", "SEC Filings", "Filings with the U.S. Securities and Exchange Commission.", ["10-k", "10-q", "8-k", "edgar"]),
+  annualMeeting: p("/investor-relations/annual-meeting", "Annual Meeting", "The Annual General Meeting and its materials.", ["agm", "proxy"]),
+  commonStock: p("/investor-relations/common-stock", "Common Stock Information", "Class A and Class B common stock and the transfer agent.", ["ticker", "transfer agent"]),
+  navDividends: p("/investor-relations/nav-and-dividends", "NAV & Dividends", "Fund net asset values and dividend history.", ["nav", "dividend"]),
+  irNews: p("/investor-relations/news", "News Releases", "Official news releases from Chetty & Son.", ["press release", "earnings"]),
+  downloads: p("/investor-relations/downloads", "Downloads", "Forms, factsheets and scheme documents for investors and distributors.", ["forms", "factsheet", "sid"]),
+
+  // Markets, education and reference
+  marketsHub: p("/markets", "Markets & Market Regulation", "Our regulatory principles and the benchmark exchanges our clients reach.", ["exchanges", "market regulation"]),
+  education: p("/education", "Education", "Courses, events, tools and practice for investors and traders.", ["learn", "courses", "training"]),
+  courses: p("/education/courses", "Courses & Lessons", "Self-paced courses from beginner to advanced.", ["course"]),
+  events: p("/education/events-and-webinars", "Events & Webinars", "Live sessions with market experts.", ["webinar", "events"]),
+  academic: p("/education/academic-resources", "Academic Resources", "White papers, research and case studies.", ["white paper"]),
+  futures: p("/education/futures-fundamentals", "Futures Fundamentals", "Core concepts of futures trading.", ["futures", "margin", "hedging"]),
+  simulator: p("/education/trading-simulator", "Trading Simulator", "Test your strategies in a risk-free environment.", ["paper trading", "simulator"]),
+  tools: p("/education/analytic-tools", "Analytic & Trading Tools", "Volatility Lab, Correlation Matrix and Margin Calculator.", ["volatility", "calculator"]),
+  challenge: p("/education/trading-challenge", "Trading Challenge", "Compete and hone your trading skills.", ["competition"]),
+  alerts: p("/education/price-action-alerts", "Price Action Alerts", "Real-time alerts on market moves.", ["alerts", "notifications"]),
+  videos: p("/education/video-archive", "Video Archive", "Past webinars and analysis on demand.", ["video"]),
+  podcasts: p("/education/podcasts", "Podcasts", "Market insights on the go.", ["podcast", "audio"]),
+  reference: p("/reference", "Reference", "Fees, membership, tools, rulebooks, notices and position limits.", ["reference"]),
+  fees: p("/reference/fees", "Fees", "What trading, clearing and market data fees depend on.", ["fees", "commission"]),
+  findBroker: p("/reference/find-a-broker", "Find a Broker", "How to choose and check a registered broker.", ["fcm", "broker"]),
+  membership: p("/reference/membership", "Membership", "Benefits of exchange membership and how to apply.", ["membership"]),
+  toolsResources: p("/reference/tools-and-resources", "Tools & Resources", "Margin calculator, contract specifications, block trades and historical data.", ["tools"]),
+  rulebooks: p("/reference/rulebooks", "Rulebooks", "The rules of the exchanges our clients trade on.", ["rules"]),
+  ruleFilings: p("/reference/rule-filings", "Rule Filings", "Filings that amend exchange rules or list new products.", ["filings"]),
+  notices: p("/reference/notices", "Notices", "Market notices and clearing advisories.", ["notices", "advisory"]),
+  guidance: p("/reference/regulatory-guidance", "Regulatory Guidance", "Interpretive guidance and best practices.", ["guidance"]),
+  positionLimits: p("/reference/position-limits", "Position Limits", "Position limits and accountability levels.", ["limits"]),
+  registrar: p("/reference/registrars-advisories", "Registrar's Advisories", "Advisories on filings for registrants.", ["registrar"]),
 
   // About
   about: p("/about", "About Us", "Who we are, what we do and where we work.", ["firm", "overview"]),
@@ -84,6 +135,19 @@ export const PAGES = {
   presence: p("/about/presence", "Where We Work", "Headquarters in Mumbai, hubs in Bengaluru and Delhi, and international reach through New York, London, Dubai, Singapore and Sydney.", ["offices", "locations", "mumbai", "bengaluru", "delhi", "new york", "london", "dubai", "singapore", "sydney"]),
   citizenship: p("/about/corporate-citizenship", "Corporate Citizenship", "Our debt resolution initiative, sustainability, and community engagement.", ["csr", "debt resolution", "sustainability", "philanthropy", "volunteering", "ngo"]),
   letters: p("/about/letters", "Letters to Shareholders", "The Chairman's letters on how the firm manages capital.", ["chairman", "shareholders", "a. chetty", "stewardship"]),
+  ourPeople: p("/about/our-people", "Our People", "The Chairman, Chief Executive Officer, Chief Financial Officer and General Counsel.", ["leadership", "chairman", "ceo", "cfo", "management"]),
+  philosophy: p("/about/investment-philosophy", "Investment Philosophy", "Durable businesses, honest management, sensible prices and a margin of safety.", ["value investing", "margin of safety"]),
+  globalResearch: p("/about/global-research", "Global Research (qGR)", "Our proprietary research division and its Earth Analytics team.", ["qgr", "earth analytics", "quant", "quantitative research"]),
+  technology: p("/about/technology", "Our Technology", "The Brain: our proprietary trading and risk management platform.", ["the brain", "execution", "risk"]),
+  globalOffices: p("/about/global-offices", "Global Offices", "Every office, with its address, mailbox and the time there now.", ["offices", "addresses", "locations"]),
+  partnerExchanges: p("/about/partner-exchanges", "Partner Exchanges", "The exchanges we partner with around the world.", ["b3", "gme", "dme", "krx", "sgx", "tocom"]),
+  latam: p("/about/international/latin-america", "Latin America", "Market access in Latin America through our partner exchanges.", ["brazil"]),
+  emea: p("/about/international/emea", "Europe, Middle East & Africa", "Our London and Dubai offices.", ["london", "dubai"]),
+  apac: p("/about/international/asia-pacific", "Asia-Pacific", "Mumbai, Bengaluru, Delhi, Singapore and Sydney.", ["mumbai", "singapore", "sydney"]),
+  mediaRoom: p("/about/media-room", "Media Room", "Press releases, media contacts and resources for journalists.", ["press", "media"]),
+  sustainability: p("/about/sustainability", "Sustainability", "Our approach to environmental, social and governance stewardship.", ["esg", "climate"]),
+  concierge: p("/wealth-management/concierge", "Concierge Services", "A 24/7/365 global concierge for our VVIP clients.", ["concierge", "vvip", "travel", "security", "aviation"]),
+  familyTrust: p("/wealth-management/family-trust", "Family Trust & Estate", "Trusts, fiduciary administration, estate settlement and succession.", ["trust", "estate", "legacy", "succession"]),
   careers: p("/careers", "Careers", "Analyst, associate and experienced roles across the firm.", ["jobs", "internship", "graduate"]),
   newsroom: p("/newsroom", "Newsroom", "Announcements and contacts for journalists.", ["media", "press"]),
   contact: p("/contact", "Contact Us", "Write to the right team, and how we handle what you send.", ["email", "enquiry"]),
@@ -97,6 +161,9 @@ export const PAGES = {
   terms: p("/legal/terms", "Terms of Use", "The terms that apply when you use this website."),
   cookies: p("/legal/cookies", "Cookie Notice", "This website sets no cookies."),
   marketData: p("/legal/market-data", "Market Data Terms", "Where our quotes come from and how they may be used.", ["quotes", "yahoo finance", "prices"]),
+  dataTerms: p("/legal/data-terms", "Data Terms of Use", "The terms that apply to market data and analytics on this website."),
+  modernSlavery: p("/legal/modern-slavery", "Modern Slavery Act", "Our slavery and human trafficking statement.", ["modern slavery", "human rights"]),
+  settings: p("/settings", "Settings", "The website's region, language, time and currency settings."),
   sitemap: p("/sitemap", "Sitemap", "Every page on this website."),
   feedback: p("/feedback", "Feedback", "Tell us what works on this website and what does not."),
   security: p("/security", "Report a Security Concern", "Report a vulnerability or a website or message impersonating us.", ["phishing", "fraud", "vulnerability"]),
@@ -111,35 +178,43 @@ export const NAV: NavGroup[] = [
       { heading: "Markets", pages: [PAGES.markets, PAGES.equities, PAGES.ficc, PAGES.prime, PAGES.broking, PAGES.research] },
       { heading: "Banking", pages: [PAGES.banking, PAGES.consumerBanking, PAGES.commercialBanking, PAGES.securitiesServices] },
       { heading: "Advisory", pages: [PAGES.advisory, PAGES.institute] },
+      { heading: "Markets & Reference", pages: [PAGES.marketsHub, PAGES.reference, PAGES.tradingHours, PAGES.education] },
     ],
   },
   {
     label: "Wealth & Investing",
     path: PAGES.wealth.path,
     columns: [
-      { heading: "Wealth", pages: [PAGES.wealth, PAGES.privateBanking, PAGES.familyOffice] },
-      { heading: "Investing", pages: [PAGES.assetManagement, PAGES.privateMarkets, PAGES.privateEquity, PAGES.privateCredit, PAGES.realAssets] },
+      { heading: "Wealth", pages: [PAGES.wealth, PAGES.privateBanking, PAGES.familyOffice, PAGES.familyTrust, PAGES.concierge] },
+      { heading: "Investing", pages: [PAGES.assetManagement, PAGES.privateMarkets, PAGES.privateEquity, PAGES.privateCredit, PAGES.realAssets, PAGES.ventures] },
+      { heading: "Our Investments", pages: [PAGES.investments, PAGES.operatingCompanies, PAGES.equityInvestments, PAGES.mutualFunds] },
     ],
   },
   {
     label: "Platforms",
     path: PAGES.platforms.path,
-    columns: [{ heading: "Platforms", pages: [PAGES.terminal, PAGES.portal, PAGES.treasury, PAGES.ledger, PAGES.assist, PAGES.equityPlans] }],
+    columns: [
+      { heading: "Platforms", pages: [PAGES.terminal, PAGES.portal, PAGES.treasury, PAGES.ledger, PAGES.assist, PAGES.equityPlans] },
+      { heading: "Technology", pages: [PAGES.technology, PAGES.globalResearch] },
+    ],
   },
   {
     label: "Insights",
     path: PAGES.insights.path,
     columns: [
-      { heading: "Insights", pages: [PAGES.capitalMarketsInsights, PAGES.privateCapitalInsights, PAGES.wealthInsights, PAGES.institute, PAGES.subscribe] },
-      { heading: "The C&S Press", pages: [PAGES.press] },
+      { heading: "Core Research", pages: [PAGES.economicResearch, PAGES.productAnalysis, PAGES.marketCommentary, PAGES.capitalMarketsInsights] },
+      { heading: "Thematic", pages: [PAGES.tradeWars, PAGES.esg, PAGES.digitalAssets, PAGES.privateCapitalInsights, PAGES.wealthInsights] },
+      { heading: "The C&S Press", pages: [PAGES.press, PAGES.institute, PAGES.education, PAGES.subscribe] },
     ],
   },
   {
     label: "About",
     path: PAGES.about.path,
     columns: [
-      { heading: "The Firm", pages: [PAGES.about, PAGES.governance, PAGES.letters, PAGES.citizenship, PAGES.presence, PAGES.careers, PAGES.newsroom, PAGES.contact] },
-      { heading: "Clients", pages: [PAGES.tradingHours, PAGES.regulatory, PAGES.grievance] },
+      { heading: "The Firm", pages: [PAGES.about, PAGES.ourPeople, PAGES.philosophy, PAGES.governance, PAGES.letters, PAGES.citizenship, PAGES.sustainability, PAGES.careers] },
+      { heading: "Global Presence", pages: [PAGES.presence, PAGES.globalOffices, PAGES.partnerExchanges, PAGES.apac, PAGES.emea, PAGES.latam] },
+      { heading: "Investors & Media", pages: [PAGES.investorRelations, PAGES.reports, PAGES.irNews, PAGES.mediaRoom, PAGES.newsroom, PAGES.contact] },
+      { heading: "Clients", pages: [PAGES.regulatory, PAGES.grievance, PAGES.security] },
     ],
   },
 ];
@@ -152,12 +227,17 @@ export const FOOTER_LINKS: Page[] = [
   PAGES.terms,
   PAGES.cookies,
   PAGES.marketData,
+  PAGES.dataTerms,
+  PAGES.modernSlavery,
+  PAGES.settings,
   PAGES.sitemap,
   PAGES.feedback,
   PAGES.security,
 ];
 
-const ALL_PAGES: Page[] = Object.values(PAGES);
+const ALL_PAGES: Page[] = [...Object.values(PAGES), ...GENERATED_PAGES];
+
+export const allPages = (): Page[] => ALL_PAGES;
 
 export const pageByPath = (path: string): Page | undefined => ALL_PAGES.find((pg) => pg.path === path);
 

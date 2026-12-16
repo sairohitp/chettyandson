@@ -1,4 +1,5 @@
 import { PAGES, type Page } from "../lib/site";
+import { analysis, commentary, cryptoArticles, esgArticles, research, tradeWarsArticles } from "./original/insights";
 
 export { formatDate } from "../lib/format";
 
@@ -8,6 +9,12 @@ export const CATEGORIES: Category[] = [
   { slug: "capital-markets", page: PAGES.capitalMarketsInsights },
   { slug: "private-capital", page: PAGES.privateCapitalInsights },
   { slug: "wealth-and-family", page: PAGES.wealthInsights },
+  { slug: "economic-research", page: PAGES.economicResearch },
+  { slug: "product-analysis", page: PAGES.productAnalysis },
+  { slug: "market-commentary", page: PAGES.marketCommentary },
+  { slug: "trade-and-geopolitics", page: PAGES.tradeWars },
+  { slug: "esg", page: PAGES.esg },
+  { slug: "digital-assets", page: PAGES.digitalAssets },
 ];
 
 export const getCategory = (slug: string) => CATEGORIES.find((c) => c.slug === slug);
@@ -130,3 +137,15 @@ export const articles: Article[] = [
 export const sortedArticles = () => [...articles].sort((a, b) => b.date.localeCompare(a.date));
 export const getArticle = (id: string) => articles.find((a) => a.id === id);
 export const articlesIn = (slug: string) => sortedArticles().filter((a) => a.category === slug);
+
+/** The original design's research notes, restored under their original topics. */
+const ORIGINAL: [slug: string, items: { id: string; title: string; date: string; author: string; summary: string; content: string[] }[]][] = [
+  ["economic-research", research],
+  ["product-analysis", analysis],
+  ["market-commentary", commentary],
+  ["trade-and-geopolitics", tradeWarsArticles],
+  ["esg", esgArticles],
+  ["digital-assets", cryptoArticles],
+];
+for (const [category, items] of ORIGINAL)
+  for (const a of items) articles.push({ id: a.id, title: a.title, category, date: a.date, author: a.author, summary: a.summary, body: a.content });

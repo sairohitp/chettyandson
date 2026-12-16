@@ -14,7 +14,7 @@ const CONTACT_CSR = `${PAGES.contact.path}?topic=debt-resolution#message`;
 function DocLink({ children }: { children: ReactNode }) {
   return (
     <li>
-      <Link to={`${PAGES.contact.path}?topic=general#message`} className="text-blue-900 hover:underline flex items-center">
+      <Link to={`${PAGES.contact.path}?topic=general#message`} className="ink-link flex items-center">
         <Icon name="file-text" className="w-4 h-4 mr-2 flex-shrink-0" />
         {children}
       </Link>
@@ -30,11 +30,11 @@ export default function CorporateCitizenship() {
       lead="We believe our responsibility extends far beyond the boardroom and the balance sheet. As a global financial institution, we have a profound duty to contribute to inclusive development and act as responsible stewards of the environment and the communities we serve. Our Corporate Social Responsibility (CSR) initiatives are not an obligation, but a core part of our identity."
     >
       <div className="mt-16 pt-8 border-t border-gray-200">
-        <div className="p-8 border border-blue-200 bg-blue-50/50 text-center">
-          <div className="w-24 h-24 bg-white border border-blue-200 rounded-full mx-auto flex items-center justify-center mb-4">
-            <Icon name="life-buoy" className="w-12 h-12 text-blue-800" />
+        <div className="p-8 border border-gray-900 bg-white text-center">
+          <div className="w-24 h-24 bg-white border border-gray-900 rounded-full mx-auto flex items-center justify-center mb-4">
+            <Icon name="life-buoy" className="w-12 h-12 text-gray-900" />
           </div>
-          <h3 className="mb-4 text-2xl text-blue-900">Our Debt Resolution Initiative: A Helping Hand</h3>
+          <h3 className="mb-4 text-2xl text-gray-900">Our Debt Resolution Initiative: A Helping Hand</h3>
           <p className="max-w-3xl mx-auto text-gray-800">
             Financial hardship should not be a solitary struggle. As a cornerstone of our CSR commitment, we offer a dedicated Debt Resolution service for individuals in financial distress.
             This is not a business line; it is a lifeline. We do not run from those facing trouble; we work alongside them, providing expert guidance, compassionate support, and tangible

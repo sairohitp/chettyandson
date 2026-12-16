@@ -4,8 +4,17 @@ import { Icon, type IconName } from "./icons";
 
 /*
  * Building blocks of the original design, with its class names kept as written.
- * Sizes are in rem against the 10px root set in app.css.
+ * Sizes are in rem against the 11px root set in app.css.
  */
+
+/** The one icon treatment on the site: a line icon centred in a ruled circle, always the same size. */
+export function IconBadge({ name, className = "" }: { name: IconName; className?: string }) {
+  return (
+    <span className={`flex-shrink-0 w-[4.4rem] h-[4.4rem] bg-white border border-gray-900 rounded-full inline-flex items-center justify-center ${className}`}>
+      <Icon name={name} className="w-[2.2rem] h-[2.2rem] text-gray-900" />
+    </span>
+  );
+}
 
 type Crumb = { label: string; to?: string };
 
@@ -90,7 +99,7 @@ export function PageHeader({ title, lead, trail, children }: { title: string; le
 
 /** "Learn More" style link with the original's trailing arrow. */
 export function ArrowLink({ to, children, className = "mt-4 flex items-center" }: { to: string; children: ReactNode; className?: string }) {
-  const cls = `text-blue-900 hover:underline font-semibold ${className}`;
+  const cls = `ink-link font-semibold ${className}`;
   const body = (
     <>
       {children}
@@ -111,11 +120,9 @@ export function ArrowLink({ to, children, className = "mt-4 flex items-center" }
 /** The original "Pillars" card: icon in a circle, title, text and "Learn More". */
 export function SummaryCard({ icon, title, to, linkLabel = "Learn More", children }: { icon: IconName; title: string; to: string; linkLabel?: string; children?: ReactNode }) {
   return (
-    <div className="p-6 border border-gray-200 bg-gray-50/50 flex flex-col">
+    <div className="p-6 border border-gray-300 bg-white flex flex-col">
       <div className="flex items-center gap-4 mb-3">
-        <div className="flex-shrink-0 w-12 h-12 bg-white border border-gray-200 rounded-full flex items-center justify-center">
-          <Icon name={icon} className="w-6 h-6 text-gray-700" />
-        </div>
+        <IconBadge name={icon} />
         <h3 className="text-xl font-serif">{title}</h3>
       </div>
       <p className="text-gray-700 flex-grow">{children}</p>
@@ -127,8 +134,25 @@ export function SummaryCard({ icon, title, to, linkLabel = "Learn More", childre
   );
 }
 
-export function CardGrid({ children, columns = 2 }: { children: ReactNode; columns?: 2 | 3 }) {
-  return <div className={`grid grid-cols-1 ${columns === 3 ? "md:grid-cols-3" : "md:grid-cols-2"} gap-8`}>{children}</div>;
+/**
+ * Columns that fill every row for n items: three when n divides by three, two when it divides by two, one for a
+ * single item. Any other count uses two columns and the last item spans the row, so a grid never ends in a gap.
+ */
+export function tiling(n: number): string {
+  if (n <= 1) return "grid-cols-1";
+  if (n % 3 === 0) return "grid-cols-1 md:grid-cols-3";
+  if (n % 2 === 0) return "grid-cols-1 md:grid-cols-2";
+  return "grid-cols-1 md:grid-cols-2 md:[&>*:last-child]:col-span-2";
+}
+
+/** Grid classes for at most two columns: an odd last item spans the full row, so no row is left half empty. */
+export function tiling2(n: number): string {
+  if (n <= 1) return "grid-cols-1";
+  return n % 2 === 0 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 md:grid-cols-2 md:[&>*:last-child]:col-span-2";
+}
+
+export function CardGrid({ children, count }: { children: ReactNode; count: number }) {
+  return <div className={`grid ${tiling(count)} gap-6`}>{children}</div>;
 }
 
 /** The original wide feature card: a large icon circle beside the text and an "Explore" link. */
@@ -136,9 +160,7 @@ export function FeatureCard({ icon, to, linkLabel, children }: { icon: IconName;
   return (
     <div className="p-6 border border-gray-200 bg-gray-50/50 flex flex-col md:flex-row items-center gap-8">
       <div className="flex-shrink-0">
-        <div className="w-24 h-24 bg-white border border-gray-200 rounded-full mx-auto flex items-center justify-center">
-          <Icon name={icon} className="w-12 h-12 text-gray-700" />
-        </div>
+        <IconBadge name={icon} />
       </div>
       <div className="flex-grow">
         <p className="mt-3 text-gray-700">{children}</p>
@@ -152,11 +174,9 @@ export function FeatureCard({ icon, to, linkLabel, children }: { icon: IconName;
 export function ServiceItem({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
   return (
     <div className="flex items-start gap-4">
-      <div className="flex-shrink-0 w-12 h-12 bg-gray-100 border border-gray-200 rounded-full flex items-center justify-center">
-        <Icon name={icon} className="w-6 h-6 text-gray-700" />
-      </div>
+      <IconBadge name={icon} />
       <div>
-        <h3 className="mb-1">{title}</h3>
+        <h3 className="mb-1 font-serif text-[1.45rem]">{title}</h3>
         <p className="text-gray-700">{children}</p>
       </div>
     </div>
@@ -167,9 +187,7 @@ export function ServiceItem({ icon, title, children }: { icon: IconName; title: 
 export function PrincipleCard({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
   return (
     <div className="text-center px-5 py-3 md:py-0">
-      <div className="w-14 h-14 bg-gray-50 border border-gray-300 rounded-full mx-auto flex items-center justify-center mb-3">
-        <Icon name={icon} className="w-7 h-7 text-gray-700" />
-      </div>
+      <IconBadge name={icon} className="mb-3" />
       <h3 className="mb-2 font-serif text-[1.35rem]">{title}</h3>
       <p className="text-gray-600">{children}</p>
     </div>
@@ -188,11 +206,11 @@ export function Callout({ title, children }: { title?: string; children: ReactNo
 
 /** The original link list item with a chain icon. */
 export function ListLink({ to, children }: { to: string; children: ReactNode }) {
-  const cls = "text-blue-900 hover:underline inline-flex items-center";
+  const cls = "ink-link inline-flex items-center font-semibold";
   const body = (
     <>
-      <Icon name="link-2" className="w-4 h-4 mr-2 flex-shrink-0" />
       {children}
+      <Icon name="arrow-right" className="w-4 h-4 ml-1 flex-shrink-0" />
     </>
   );
   return (
@@ -264,7 +282,7 @@ export function Note({ children, align = "left" }: { children: ReactNode; align?
 
 export function TextLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="text-blue-900 hover:underline" prefetch="intent">
+    <Link to={to} className="ink-link" prefetch="intent">
       {children}
     </Link>
   );
@@ -272,7 +290,7 @@ export function TextLink({ to, children }: { to: string; children: ReactNode }) 
 
 export function Mail({ box, children }: { box: string; children?: ReactNode }) {
   return (
-    <a className="text-blue-900 hover:underline" href={`mailto:${box}`}>
+    <a className="ink-link" href={`mailto:${box}`}>
       {children ?? box}
     </a>
   );
@@ -282,7 +300,7 @@ export function Mail({ box, children }: { box: string; children?: ReactNode }) {
 export function ArticleCard({ byline, title, summary, to }: { byline: ReactNode; title: string; summary: string; to: string }) {
   return (
     <div className="p-5 border border-gray-300 bg-white">
-      <p className="text-xs uppercase tracking-wider text-gray-500">{byline}</p>
+      <p className="text-xs uppercase text-gray-500">{byline}</p>
       <h3 className="mt-1 text-2xl font-serif">{title}</h3>
       <p className="mt-3 text-gray-700">{summary}</p>
       <ArrowLink to={to}>

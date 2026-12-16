@@ -39,7 +39,7 @@ export default function Subscribe() {
                 {SUBSCRIPTION_TOPICS.filter((t) => t.group === group).map((t) => (
                   <li key={t.value}>
                     <label className="flex cursor-pointer items-center gap-3 text-base text-gray-800">
-                      <input type="checkbox" name="topics" value={t.value} defaultChecked={checked.has(t.value)} className="w-4 h-4 accent-blue-900" />
+                      <input type="checkbox" name="topics" value={t.value} defaultChecked={checked.has(t.value)} className="w-4 h-4 accent-black" />
                       {t.label}
                     </label>
                   </li>

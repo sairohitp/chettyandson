@@ -45,6 +45,19 @@ Each business and platform on the site is described as offered today. Before lau
 - "PC" in the notes is read as private credit.
 - Location roles on `/about/presence`. New York, London, Dubai, Singapore and Sydney are described as connections, not offices, following the brief.
 
+## 3a. Restored original pages: statements to confirm
+
+The original pages (concierge, family trust, ventures, investments, operating companies, mutual funds, investor relations, markets, education, reference, our people, media room and others) are restored in `app/content/docs/restored.ts` and `holdings.ts`, with further sections in `enrich.ts`. Confirm these before launch:
+
+- Financial figures (ISINs, prices, NAVs, AUM, expense ratios, holdings, P&L) are hidden by `SHOW_UNCONFIRMED_FIGURES = false` in `holdings.ts` until confirmed.
+- Private Banking claims: the 10% deposit return (the word "guaranteed" was removed), the 40% benefits, the zero-downtime and no-chargeback promises, and Z+ security. These need compliance sign-off.
+- Investor Relations and the Media Room describe a US-listed company (SEC filings, CTY.A and CTY.B, EquiServe as transfer agent). This conflicts with a family-owned Indian firm; confirm or remove.
+- The original headquarters address was New York; Mumbai is now the headquarters. Office addresses in `firm.ts` need confirming.
+- Telephone numbers: the original 555 numbers are fictional and are not published. Add real numbers in `FIRM.phones`.
+- Operating company emails at their own domains were replaced with the firm's investor relations mailbox.
+- Author attributions to the University of Chicago and MIT on Academic Resources were removed, as they could not be verified.
+- Corrected facts: CME SOFR futures replaced Eurodollar futures in 2023; the Dubai Mercantile Exchange is now the Gulf Mercantile Exchange (since 2 September 2024); TOCOM is part of JPX (since 2019); the ELSS wording no longer cites section 80C.
+
 ## 4. Operations
 
 - Form submissions are stored in the database, but nothing notifies your team yet. Add email notification (for example Cloudflare Email Routing) or a staff view before launch, or the contact page's promise of a reply cannot be kept.

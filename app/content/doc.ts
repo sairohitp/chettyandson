@@ -7,13 +7,22 @@ export type Block =
   | string
   | { list: string[] }
   | { steps: string[] }
-  | { points: { title: string; text: string }[] }
+  | { points: { title: string; text: string; icon?: string }[] }
   | { facts: [label: string, value: string][] }
   | { pages: string[] }
   | { links: { href: string; title: string; text?: string }[] }
   | { table: { head: string[]; rows: string[][]; numeric?: number[]; caption?: string } }
   | { note: string }
-  | { widget: "growth-calculator" };
+  /** Contact cards, each with a mailbox at the firm's email domain. */
+  | { contacts: { title: string; text: string; box: string }[] }
+  /** Questions and answers, shown as an accordion. */
+  | { faq: { q: string; a: string }[] }
+  /** Documents a visitor can request a copy of. */
+  | { docs: { title: string; meta?: string }[] }
+  | { quote: string; by?: string }
+  /** Large figures with a caption. Only facts the firm has confirmed. */
+  | { stats: [value: string, label: string][] }
+  | { widget: "growth-calculator" | "loan-calculator" | "office-directory" };
 
 export type DocSection = { title: string; blocks: Block[] };
 
@@ -22,8 +31,10 @@ export type Doc = {
   heading?: string;
   lead?: string;
   sections: DocSection[];
-  /** Paths of related pages listed at the end. */
+  /** Paths of related pages, listed in the sidebar. */
   related?: string[];
+  /** The team named in the sidebar's contact card. Defaults to the team for the page's section. */
+  contact?: { team: string; box: string; text?: string };
 };
 
 const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
@@ -46,6 +57,8 @@ export function docLinks(doc: Doc): string[] {
       else if ("links" in b) hrefs.push(...b.links.map((l) => l.href));
       else if ("table" in b) b.table.rows.flat().forEach(scan);
       else if ("note" in b) scan(b.note);
+      else if ("faq" in b) b.faq.forEach((f) => scan(f.a));
+      else if ("contacts" in b) b.contacts.forEach((c) => scan(c.text));
     }
   if (doc.related) hrefs.push(...doc.related);
   return hrefs;
@@ -66,6 +79,10 @@ export function docText(doc: Doc): string {
       else if ("facts" in b) parts.push(...b.facts.map(([k, v]) => `${k} ${strip(v)}`));
       else if ("table" in b) parts.push(...b.table.rows.flat().map(strip));
       else if ("note" in b) parts.push(strip(b.note));
+      else if ("faq" in b) parts.push(...b.faq.map((f) => `${f.q} ${strip(f.a)}`));
+      else if ("contacts" in b) parts.push(...b.contacts.map((c) => `${c.title} ${strip(c.text)}`));
+      else if ("docs" in b) parts.push(...b.docs.map((d) => d.title));
+      else if ("quote" in b) parts.push(b.quote);
     }
   }
   return parts.join(" ");

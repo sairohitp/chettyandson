@@ -3,11 +3,13 @@ import { Link } from "react-router";
 
 /** The C&S Press, as in the original design: the home page's three cards and the publications page's sections. */
 
-/** Home page card: a small visual, the title and one line. */
+const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+
+/** Home page card: the publication's visual, the title and one line. */
 export function PublicationCard({ title, subtitle, visual }: { title: string; subtitle: string; visual: ReactNode }) {
   return (
     <div className="cert guilloche p-5 flex flex-col items-center text-center h-full">
-      <div className="w-full h-32 flex items-center justify-center mb-3" aria-hidden="true">
+      <div className="w-full h-[19rem] flex items-center justify-center mb-4" aria-hidden="true">
         {visual}
       </div>
       <h3 className="text-xl font-serif">{title}</h3>
@@ -17,22 +19,43 @@ export function PublicationCard({ title, subtitle, visual }: { title: string; su
 }
 
 export const QuarterlyThumb = () => (
-  <div className="w-24 h-32 bg-gray-800 text-white p-2 flex flex-col justify-between">
-    <p className="text-xs">Q.R.</p>
-    <p className="text-2xl font-bold">C&S</p>
+  <div className="w-[13rem] h-[18.4rem] bg-gray-900 text-white p-3 flex flex-col justify-between shadow-md">
+    <div>
+      <p className="text-[0.9rem] text-gray-400">The C&S Press</p>
+      <p className="font-serif text-[1.7rem] leading-tight border-b border-gray-500 pb-1 mt-1">The Quarterly Review</p>
+    </div>
+    <p className="text-[0.9rem] text-gray-300">VOL. I</p>
   </div>
 );
 
 export const LedgerThumb = () => (
-  <div className="w-32 h-24 bg-white border border-gray-300 p-2">
-    <p className="text-xl font-serif border-b-2 border-black pb-1">TGL</p>
+  <div className="w-[13rem] h-[18.4rem] bg-white border border-gray-300 p-3 shadow-md text-left">
+    <p className="font-serif text-[1.8rem] leading-none border-b-[3px] border-double border-black pb-1">The Global Ledger</p>
+    <div className="mt-2 grid grid-cols-3 gap-1.5">
+      <div className="col-span-2 space-y-1">
+        <div className="h-2 bg-gray-800 w-full"></div>
+        <div className="h-1 bg-gray-300 w-full"></div>
+        <div className="h-1 bg-gray-300 w-5/6"></div>
+        <div className="h-1 bg-gray-300 w-full"></div>
+        <div className="h-1 bg-gray-300 w-4/6"></div>
+      </div>
+      <div className="bg-gray-200 h-12"></div>
+    </div>
+    <div className="mt-2 space-y-1">
+      {Array.from({ length: 8 }).map((_, i) => (
+        <div key={i} className="h-1 bg-gray-200" style={{ width: `${70 + ((i * 13) % 30)}%` }}></div>
+      ))}
+    </div>
   </div>
 );
 
 export const CompendiumThumb = () => (
-  <div className="h-24 flex items-end gap-0.5">
-    {Array.from({ length: 5 }).map((_, i) => (
-      <div key={i} className="h-full w-4 bg-gray-800"></div>
+  <div className="h-[18.4rem] flex items-end gap-[0.2rem]">
+    {NUMERALS.map((n) => (
+      <div key={n} className="h-full w-[1.8rem] bg-gray-900 shadow flex flex-col items-center justify-between py-2">
+        <span className="block w-4 border-t border-gray-500"></span>
+        <span className="text-white text-[0.85rem] font-bold">{n}</span>
+      </div>
     ))}
   </div>
 );
@@ -64,7 +87,7 @@ export function PublicationSection({
         <p className="text-lg text-gray-800 leading-relaxed">{children}</p>
         <Link
           to={cta.to}
-          className="inline-block mt-6 bg-blue-900 text-white font-semibold px-6 py-3 hover:bg-black transition-colors duration-200 text-lg"
+          className="inline-block mt-6 bg-black text-white font-semibold px-6 py-3 hover:bg-gray-700 transition-colors duration-200 text-lg"
         >
           {cta.label}
         </Link>
@@ -101,16 +124,14 @@ export const NewspaperVisual = () => (
   </div>
 );
 
-const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
-
 export const EncyclopediaVisual = () => (
   <div className="w-full max-w-lg h-64 flex items-end justify-center gap-1">
     {NUMERALS.map((n, i) => (
       <div key={n} className="h-full w-14 bg-gray-800 shadow flex flex-col justify-between items-center py-4">
-        <div style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", letterSpacing: "0.1em" }} className="text-white font-bold whitespace-nowrap text-xs">
+        <div style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }} className="text-white font-bold whitespace-nowrap text-xs">
           VOL. {i + 1}
         </div>
-        <span className="text-yellow-400 font-bold text-center text-sm">{n}</span>
+        <span className="text-white font-bold text-center text-sm">{n}</span>
       </div>
     ))}
   </div>

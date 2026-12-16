@@ -27,7 +27,7 @@ export default function DocPage({ loaderData }: Route.ComponentProps) {
   return (
     <article>
       <PageHeader title={title} lead={doc.lead} trail={trailFor(path, page.title)}>
-        <DocBody doc={doc} />
+        <DocBody doc={doc} path={path} />
       </PageHeader>
     </article>
   );

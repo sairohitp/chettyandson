@@ -4,7 +4,7 @@ import { iconForPage } from "~/components/iconFor";
 import { Icon } from "~/components/icons";
 import { MarketBoard } from "~/components/MarketBoard";
 import { CompendiumThumb, LedgerThumb, PublicationCard, QuarterlyThumb } from "~/components/Press";
-import { ArrowLink, ContentSection, ListLink, Panel, PrincipleCard, TextLink } from "~/components/ui";
+import { ArrowLink, ContentSection, IconBadge, ListLink, Panel, PrincipleCard, TextLink } from "~/components/ui";
 import { DOCS } from "~/content/docs";
 import { formatDate, getCategory, sortedArticles } from "~/content/insights";
 import { getCity } from "~/lib/markets";
@@ -35,16 +35,15 @@ const GROUPS = [
   { title: "Invest & Preserve", paths: [PAGES.wealth.path, PAGES.familyOffice.path, PAGES.assetManagement.path, PAGES.privateMarkets.path] },
 ];
 
-const PLATFORMS = [PAGES.terminal, PAGES.portal, PAGES.treasury, PAGES.ledger, PAGES.assist, PAGES.equityPlans];
-
-/** The five capabilities on the C&S Terminal page, placed around the diagram as in the original. */
-const TERMINAL_NODES = [
-  { x: 80, y: 40, label: "MARKET DATA" },
-  { x: 420, y: 40, label: "ANALYTICS" },
-  { x: 60, y: 210, label: "COMPANY DATA" },
-  { x: 440, y: 210, label: "NEWS AND RESEARCH" },
-  { x: 250, y: 230, label: "MESSAGING" },
+/** Facts the firm has confirmed: its founding year, its eight cities in six countries and the trading day it works to. */
+const GLANCE: [value: string, label: string][] = [
+  ["1970", "Founded, and family-owned since"],
+  ["8", "Cities, from New York to Sydney"],
+  ["6", "Countries with a Chetty & Son office"],
+  ["23/5", "Hours a day, days a week we work"],
 ];
+
+const PLATFORMS = [PAGES.terminal, PAGES.portal, PAGES.treasury, PAGES.ledger, PAGES.assist, PAGES.equityPlans];
 
 export function loader({ request }: Route.LoaderArgs) {
   const city = getCity(new URL(request.url).searchParams.get("city"));
@@ -72,6 +71,17 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <div className="space-y-14">
       <MarketBoard selected={city} initialNow={loaderData.now} market={loaderData.market} />
 
+      <ContentSection title="Chetty & Son at a Glance">
+        <dl className="cert grid grid-cols-2 md:grid-cols-4 md:divide-x divide-gray-300">
+          {GLANCE.map(([value, label]) => (
+            <div key={label} className="px-4 py-5 text-center">
+              <dd className="font-serif text-[3rem] leading-none text-gray-900">{value}</dd>
+              <dt className="mt-2 text-base text-gray-600">{label}</dt>
+            </div>
+          ))}
+        </dl>
+      </ContentSection>
+
       <ContentSection title="What We Do">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {GROUPS.map((g) => (
@@ -82,12 +92,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   .map((f) => (
                     <li key={f.path} className="py-3 first:pt-0 last:pb-0">
                       <Link to={f.path} prefetch="intent" className="group flex items-start gap-3">
-                        <span className="mt-0.5 w-9 h-9 flex-shrink-0 rounded-full border border-gray-300 bg-gray-50 flex items-center justify-center">
-                          <Icon name={iconForPage(f.path, f.title)} className="w-5 h-5 text-gray-700" />
-                        </span>
+                        <IconBadge name={iconForPage(f.path, f.title)} />
                         <span>
                           <span className="block font-serif font-bold text-[1.4rem] text-gray-900 group-hover:underline">{f.title}</span>
-                          <span className="block text-xs uppercase tracking-wider text-gray-500 mt-0.5">{f.subtitle}</span>
+                          <span className="block text-xs uppercase text-gray-500 mt-0.5">{f.subtitle}</span>
                           <span className="block text-gray-700 mt-1">{f.summary}</span>
                         </span>
                       </Link>
@@ -104,34 +112,24 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </ContentSection>
 
-      <ContentSection title="C&S Terminal: Markets on One Screen">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-          <div className="md:col-span-3">
-            <div className="w-full relative cert flex items-center justify-center p-1" style={{ height: "210px" }}>
-              <TerminalDiagram />
-              <div className="absolute bottom-2 right-2 p-1 px-2 border border-gray-400 bg-white text-xs font-semibold text-gray-700">Our Terminal's North Star</div>
-            </div>
-            <p className="text-gray-800 mt-4">{terminal}</p>
-            <ArrowLink to={PAGES.terminal.path}>Explore C&S Terminal</ArrowLink>
-          </div>
-          <Panel title="C&S Platforms" className="md:col-span-2">
-            <ul className="divide-y divide-gray-200">
-              {PLATFORMS.map((p) => (
-                <li key={p.path} className="py-2 first:pt-0">
-                  <Link to={p.path} prefetch="intent" className="group flex items-start gap-2.5">
-                    <Icon name={iconForPage(p.path, p.title)} className="w-4 h-4 mt-0.5 flex-shrink-0 text-gray-600" />
-                    <span>
-                      <span className="block font-semibold text-gray-900 group-hover:underline">{p.title}</span>
-                      <span className="block text-sm text-gray-600 mt-0.5">{p.summary}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <ArrowLink to={PAGES.platforms.path} className="mt-3 inline-flex items-center">
-              Explore Our Platforms
-            </ArrowLink>
-          </Panel>
+      <TerminalSection summary={terminal} />
+
+      <ContentSection title="C&S Platforms">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {PLATFORMS.map((p) => (
+            <Link key={p.path} to={p.path} prefetch="intent" className="group cert p-4 flex flex-col gap-3 hover:bg-gray-50">
+              <span className="flex items-center gap-3">
+                <IconBadge name={iconForPage(p.path, p.title)} />
+                <span className="font-serif text-[1.5rem] text-gray-900 group-hover:underline">{p.title}</span>
+              </span>
+              <span className="text-gray-700 text-base">{p.summary}</span>
+            </Link>
+          ))}
+        </div>
+        <div className="text-right">
+          <ArrowLink to={PAGES.platforms.path} className="mt-1 inline-flex items-center">
+            Explore Our Platforms
+          </ArrowLink>
         </div>
       </ContentSection>
 
@@ -143,7 +141,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 .slice(0, 4)
                 .map((a) => (
                   <li key={a.id} className="py-3 first:pt-0">
-                    <p className="text-xs uppercase tracking-wider text-gray-500">
+                    <p className="text-xs uppercase text-gray-500">
                       {getCategory(a.category)?.page.title} | <time dateTime={a.date}>{formatDate(a.date)}</time>
                     </p>
                     <h3 className="mt-1 font-serif text-[1.5rem] leading-snug">
@@ -217,7 +215,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <div className="cert p-6 grid grid-cols-1 md:grid-cols-2 gap-8 md:divide-x divide-gray-200">
           <div>
             <h3 className="flex items-center gap-3 text-xl font-serif mb-3">
-              <Icon name="life-buoy" className="w-8 h-8 text-blue-900" />
+              <IconBadge name="life-buoy" />
               Debt Resolution: A Helping Hand
             </h3>
             <p className="text-gray-700">
@@ -273,14 +271,14 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </ContentSection>
         </div>
         <ContentSection title="Fraudulent Claims Notice">
-          <p className="font-semibold text-red-900">
+          <p className="font-semibold text-gray-900">
             Unauthorised individuals or organisations may use the Chetty & Son name and logo to solicit money or personal information. Chetty & Son, its employees and its affiliates will never use
             social media or messaging apps to ask you to invest, to pay fees, or to share passwords, OTPs or UPI PINs.
           </p>
           <p>
             If you are contacted in this way by anyone claiming to represent Chetty & Son, do not respond or make any payment. Report financial fraud to the National Cyber Crime Helpline on 1930 or
             at{" "}
-            <a href="https://cybercrime.gov.in" className="text-blue-900 hover:underline" rel="noopener noreferrer" target="_blank">
+            <a href="https://cybercrime.gov.in" className="ink-link" rel="noopener noreferrer" target="_blank">
               cybercrime.gov.in
             </a>
             , and tell us through our <TextLink to={PAGES.contact.path}>contact page</TextLink>.
@@ -291,48 +289,135 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   );
 }
 
-/** The original "North Star" diagram, with the terminal's real capabilities at its points. */
-function TerminalDiagram() {
+/** The terminal's capabilities, as on the C&S Terminal page. */
+const TERMINAL_PILLARS: { icon: IconName; title: string; text: string }[] = [
+  { icon: "line-chart", title: "Market data", text: "Real-time prices, depth and history for equities, bonds, currencies, commodities and derivatives." },
+  { icon: "gauge", title: "Analytics", text: "Screening, charting, portfolio and risk analytics, with qGR's research and alternative data overlaid." },
+  { icon: "building", title: "Company data", text: "Financials, filings, ownership and estimates for listed and private companies." },
+  { icon: "message-square", title: "News & messaging", text: "News, research and secure chat with our desks and your counterparties, on the same screen." },
+];
+
+/** The terminal's own section, laid out after a terminal product page: statement, screen, pillars, call to action. */
+function TerminalSection({ summary }: { summary: string }) {
   return (
-    <svg width="100%" height="100%" viewBox="0 0 500 250" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" className="max-w-full max-h-full" role="img" aria-label="C&S Terminal brings together market data, company data, analytics, news and research, and messaging.">
-      <rect width="500" height="250" fill="#f9fafb" />
-      <g stroke="#e5e7eb" strokeWidth="1">
-        {[50, 100, 150, 200, 250, 300, 350, 400, 450].map((x) => (
-          <line key={`v-${x}`} x1={x} y1="0" x2={x} y2="250" />
+    <section aria-labelledby="terminal-title" className="bg-black text-white border-[4px] border-double border-white outline outline-1 outline-black">
+      <div className="px-6 pt-7 pb-6 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-8 items-center">
+        <div>
+          <p className="engraved text-[1rem] text-gray-300">C&S Terminal</p>
+          <h2 id="terminal-title" className="font-serif text-[2.8rem] leading-[1.05] mt-2">
+            Every market, one screen, twenty-three hours a day.
+          </h2>
+          <p className="mt-4 text-gray-300 leading-relaxed">{summary}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to={`${PAGES.contact.path}?topic=platforms#message`} className="bg-white text-black font-semibold px-5 py-2.5 hover:bg-gray-200">
+              Request a demo
+            </Link>
+            <Link to={PAGES.terminal.path} prefetch="intent" className="border border-white px-5 py-2.5 font-semibold hover:bg-white hover:text-black">
+              Explore C&S Terminal
+            </Link>
+          </div>
+        </div>
+        <TerminalScreen />
+      </div>
+      <ul className="grid grid-cols-1 md:grid-cols-4 border-t border-gray-700">
+        {TERMINAL_PILLARS.map((p) => (
+          <li key={p.title} className="p-5 border-b md:border-b-0 md:border-r last:border-r-0 border-gray-700 flex flex-col gap-3">
+            <IconBadge name={p.icon} />
+            <h3 className="font-serif text-[1.5rem]">{p.title}</h3>
+            <p className="text-gray-300 text-base">{p.text}</p>
+          </li>
         ))}
-        {[50, 100, 150, 200].map((y) => (
-          <line key={`h-${y}`} x1="0" y1={y} x2="500" y2={y} />
-        ))}
+      </ul>
+    </section>
+  );
+}
+
+const FUNCTIONS = [
+  ["MARKETS", "World markets monitor"],
+  ["SCREEN", "Equity and bond screening"],
+  ["COMPANY", "Financials and filings"],
+  ["CURVE", "Yield curves and spreads"],
+  ["NEWS", "Headlines and research"],
+  ["CHAT", "Desks and counterparties"],
+];
+
+/** A schematic of the terminal: function keys on the left, the North Star compass at the centre of the workspace. */
+function TerminalScreen() {
+  return (
+    <figure className="border border-gray-600 bg-[#0b0b0b] font-mono text-[1.05rem]" aria-label="Schematic of the C&S Terminal workspace">
+      <div className="flex items-center justify-between px-3 py-1.5 border-b border-gray-700 text-gray-400">
+        <span>C&S TERMINAL</span>
+        <span>WORKSPACE 1</span>
+      </div>
+      <div className="grid grid-cols-[11rem_1fr]">
+        <ol className="border-r border-gray-700 py-2">
+          {FUNCTIONS.map(([code, label], i) => (
+            <li key={code} className={`px-3 py-1 ${i === 0 ? "bg-white text-black" : "text-gray-300"}`}>
+              <span className="block font-semibold">{code}</span>
+              <span className={`block text-[0.9rem] ${i === 0 ? "text-gray-700" : "text-gray-500"}`}>{label}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="flex items-center justify-center p-3">
+          <NorthStar />
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+/** The terminal's North Star: an engraved eight-point compass with the five capabilities at its bearings. */
+function NorthStar() {
+  const long = [0, 90, 180, 270];
+  const short = [45, 135, 225, 315];
+  const point = (deg: number, r: number) => [Math.sin((deg * Math.PI) / 180) * r, -Math.cos((deg * Math.PI) / 180) * r];
+  const ray = (deg: number, r: number, w: number) => {
+    const [tx, ty] = point(deg, r);
+    const [lx, ly] = point(deg - 90, w);
+    const [rx, ry] = point(deg + 90, w);
+    return `${tx},${ty} ${lx},${ly} 0,0 ${rx},${ry}`;
+  };
+  const labels: [number, string][] = [
+    [0, "MARKET DATA"],
+    [72, "ANALYTICS"],
+    [144, "NEWS"],
+    [216, "MESSAGING"],
+    [288, "COMPANY DATA"],
+  ];
+  return (
+    <svg viewBox="-185 -112 370 224" className="w-full max-w-[34rem] h-auto" role="img" aria-label="North Star: market data, analytics, company data, news and messaging around C&S Terminal.">
+      <g fill="none" stroke="#ffffff" strokeOpacity="0.25">
+        <circle r="92" />
+        <circle r="86" strokeDasharray="1 3" />
+        <circle r="40" />
       </g>
-      <g transform="translate(250, 125) scale(0.9)">
-        <polygon points="0,-60 20,-20 60,0 20,20 0,60 -20,20 -60,0 -20,-20" fill="#1e3a8a" />
-        <text x="0" y="4" textAnchor="middle" fill="white" fontSize="11" fontWeight="bold">
-          C&S Terminal
-        </text>
-      </g>
-      {TERMINAL_NODES.map((node) => {
-        const angle = Math.atan2(node.y - 125, node.x - 250);
-        const startX = 250 + 60 * Math.cos(angle);
-        const startY = 125 + 60 * Math.sin(angle);
+      {short.map((d) => (
+        <polygon key={d} points={ray(d, 54, 9)} fill="#0b0b0b" stroke="#ffffff" strokeWidth="1" />
+      ))}
+      {long.map((d) => (
+        <g key={d}>
+          <polygon points={ray(d, 80, 12)} fill="#0b0b0b" stroke="#ffffff" strokeWidth="1.2" />
+          <polygon points={`${point(d, 80).join(",")} 0,0 ${point(d + 90, 12).join(",")}`} fill="#ffffff" />
+        </g>
+      ))}
+      <circle r="5" fill="#ffffff" />
+      {labels.map(([d, text]) => {
+        const [x, y] = point(d, 104);
         return (
-          <g key={node.label}>
-            <line x1={startX} y1={startY} x2={node.x} y2={node.y} stroke="#a0aec0" strokeWidth="2" />
-            <circle cx={node.x} cy={node.y} r="6" fill="#1e3a8a" stroke="white" strokeWidth="2" />
-            <text x={node.x} y={node.y - 15} textAnchor="middle" fill="#1a1a1a" fontSize="10" fontWeight="bold">
-              {node.label}
-            </text>
-          </g>
+          <text key={text} x={x} y={y + 3} textAnchor={Math.abs(x) < 10 ? "middle" : x > 0 ? "start" : "end"} fill="#ffffff" fontSize="9" fontFamily="ui-monospace, monospace" letterSpacing="-0.25">
+            {text}
+          </text>
         );
       })}
     </svg>
   );
 }
 
-/** The original's stewardship item: a blue icon beside a bold title and a line of text. */
+/** The original's stewardship item: an icon badge beside a bold title and a line of text. */
 function StewardshipItem({ icon, title, children }: { icon: IconName; title: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-4">
-      <Icon name={icon} className="w-6 h-6 text-blue-900 flex-shrink-0 mt-1" />
+      <IconBadge name={icon} />
       <div>
         <h4 className="font-bold">{title}</h4>
         <p className="text-gray-700">{children}</p>

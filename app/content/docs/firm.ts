@@ -63,7 +63,22 @@ export const firmDocs: Record<string, Doc> = {
           "Risk, compliance and internal audit report independently of the businesses they oversee.",
         ],
       },
-      ...(leadership.length ? [{ title: "Leadership", blocks: leadership }] : []),
+      ...(leadership.length ? [{ title: "Leadership", blocks: [...leadership, "Biographies are on [Our People](/about/our-people)."] }] : []),
+      {
+        title: "Governance documents",
+        blocks: [
+          "Chetty & Son is committed to the highest standards of corporate governance and ethical conduct. Our governance structure is designed to ensure accountability, transparency, and the long-term protection of stakeholder interests.",
+          {
+            docs: [
+              { title: "Board of Directors Charter" },
+              { title: "Code of Business Conduct and Ethics" },
+              { title: "Audit Committee Charter" },
+              { title: "Compensation Committee Charter" },
+              { title: "Nominating and Governance Committee Charter" },
+            ],
+          },
+        ],
+      },
       {
         title: "Our own capital",
         blocks: [

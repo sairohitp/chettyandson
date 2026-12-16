@@ -15,6 +15,13 @@ export const CONTACT_TOPICS = [
   { value: "careers", label: "Careers" },
   { value: "grievance", label: "Complaints" },
   { value: "debt-resolution", label: "Debt resolution support" },
+  { value: "investor-relations", label: "Investor relations" },
+  { value: "ventures", label: "Venture capital pitch" },
+  { value: "legacy", label: "Family trust and estate" },
+  { value: "concierge", label: "Concierge services" },
+  { value: "partnerships", label: "Exchange partnerships" },
+  { value: "memberships", label: "Memberships" },
+  { value: "compliance", label: "Regulatory and compliance" },
 ] as const;
 
 export const SUBSCRIPTION_TOPICS = [

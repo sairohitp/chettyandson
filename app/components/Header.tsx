@@ -87,14 +87,12 @@ export function Header() {
             )}
           </div>
           <div className="flex flex-col items-center">
-            <Link to="/" className="text-gray-900 flex items-center gap-4" aria-label={`${SITE.name}, home`}>
-              {/* The firm's emblem, engraved in the manner of a banknote. */}
-              <img src={`${import.meta.env.BASE_URL}emblem-portrait.webp`} alt="" width={44} height={56} className="h-[4.6rem] md:h-[5.6rem] w-auto" />
+            <Link to="/" className="text-gray-900 flex items-center" aria-label={`${SITE.name}, home`}>
               <div className="flex flex-col items-center">
-                <h1 className="font-serif font-bold uppercase tracking-[0.1em] md:tracking-[0.16em] text-[1.9rem] md:text-[2.4rem] leading-none">{SITE.name}</h1>
+                <h1 className="font-serif font-extrabold uppercase text-[2.2rem] md:text-[2.8rem] leading-none">{SITE.name}</h1>
                 <span className="flex items-center gap-2 w-full mt-2 text-gray-500">
                   <span className="flex-grow border-t border-gray-400"></span>
-                  <span className="engraved text-[0.95rem] tracking-[0.3em]">{FIRM.founded ? `EST. ${toRoman(FIRM.founded)}` : "MUMBAI"}</span>
+                  <span className="engraved text-[0.95rem]">{FIRM.founded ? `EST. ${toRoman(FIRM.founded)}` : "MUMBAI"}</span>
                   <span className="flex-grow border-t border-gray-400"></span>
                 </span>
               </div>

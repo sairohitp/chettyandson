@@ -43,17 +43,17 @@ export default function Letters({ loaderData }: Route.ComponentProps) {
         {years.map((y) => (
           <div key={y} className="flex flex-col space-y-2">
             <h3 suppressHydrationWarning>{y}</h3>
-            <Link to={REQUEST} className="text-blue-900 hover:underline" suppressHydrationWarning>
+            <Link to={REQUEST} className="ink-link" suppressHydrationWarning>
               {y} Chairman Letter
             </Link>
           </div>
         ))}
         <div className="flex flex-col space-y-2">
           <h3>Special</h3>
-          <Link to={REQUEST} className="text-blue-900 hover:underline">
+          <Link to={REQUEST} className="ink-link">
             Gift Pledge Letters
           </Link>
-          <Link to={REQUEST} className="text-blue-900 hover:underline">
+          <Link to={REQUEST} className="ink-link">
             Commemorative Book
           </Link>
         </div>
