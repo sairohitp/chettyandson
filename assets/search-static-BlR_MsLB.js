@@ -1,1 +1,0 @@
-export{t as clientLoader}from"./search-static-BY_ouLHA.js";
