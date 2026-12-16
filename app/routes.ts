@@ -51,11 +51,14 @@ export default [
   route("insights", "routes/insights.tsx"),
   route("insights/articles/:id", "routes/article.tsx"),
   route("insights/:category", "routes/insight-category.tsx"),
+  route("publications", "routes/publications.tsx"),
   form("subscribe"),
 
   // About
   doc("about"),
   doc("about/governance"),
+  route("about/letters", "routes/letters.tsx"),
+  route("about/corporate-citizenship", "routes/corporate-citizenship.tsx"),
   doc("about/presence"),
   doc("careers"),
   doc("newsroom"),

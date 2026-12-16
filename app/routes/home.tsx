@@ -1,13 +1,16 @@
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { iconForPage } from "~/components/iconFor";
 import { Icon } from "~/components/icons";
 import { MarketBoard } from "~/components/MarketBoard";
+import { CompendiumThumb, LedgerThumb, PublicationCard, QuarterlyThumb } from "~/components/Press";
 import { ArrowLink, ArticleCard, ContentSection, FeatureCard, ListLink, PrincipleCard, TextLink } from "~/components/ui";
 import { DOCS } from "~/content/docs";
 import { formatDate, sortedArticles } from "~/content/insights";
 import { getCity } from "~/lib/markets";
 import { PAGES, pageMeta, type Page } from "~/lib/site";
 import { STATIC_SITE } from "~/lib/target";
+import type { IconName } from "~/components/icons";
 import type { MarketResult } from "~/lib/quotes";
 import { getMarket } from "~/server/market.server";
 import type { Route } from "./+types/home";
@@ -39,10 +42,8 @@ const TERMINAL_NODES = [
 
 export function loader({ request }: Route.LoaderArgs) {
   const city = getCity(new URL(request.url).searchParams.get("city"));
-  // Not awaited: the page streams while quotes load. The static build has no server to fetch quotes.
-  const market: Promise<MarketResult> = STATIC_SITE
-    ? Promise.resolve({ state: "unconfigured", quotes: [], missing: city.board.instruments.map((i) => i.symbol), fetchedAt: null })
-    : getMarket(city.board);
+  // Not awaited: the page streams while quotes load. The static build has no server; its page reads quotes.json instead.
+  const market: Promise<MarketResult> | null = STATIC_SITE ? null : getMarket(city.board);
   const lead = (path: string) => DOCS[path]?.lead ?? "";
   return {
     now: Date.now(),
@@ -55,8 +56,11 @@ export function loader({ request }: Route.LoaderArgs) {
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   // Read from the address bar so the choice also works on the static copy, where loader data is fixed at build time.
+  // The static page was pre-rendered for the default city, so it hydrates with that city and then switches.
   const [params] = useSearchParams();
-  const city = getCity(params.get("city"));
+  const [hydrated, setHydrated] = useState(!STATIC_SITE);
+  useEffect(() => setHydrated(true), []);
+  const city = getCity(hydrated ? params.get("city") : null);
   const { features, terminal, platforms } = loaderData;
 
   return (
@@ -73,6 +77,20 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <p className="text-gray-800 text-lg text-left">{terminal}</p>
             <ArrowLink to={PAGES.terminal.path}>Explore C&S Terminal</ArrowLink>
           </div>
+        </div>
+      </ContentSection>
+
+      <ContentSection title="C&S Platforms: Technology for Every Client">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {PLATFORMS.map((p) => (
+            <PlatformCard key={p.path} page={p} />
+          ))}
+        </div>
+        <p className="text-center max-w-3xl mx-auto text-lg text-gray-700 mt-8">{platforms}</p>
+        <div className="text-center mt-6">
+          <ArrowLink to={PAGES.platforms.path} className="inline-flex items-center">
+            Explore Our Platforms
+          </ArrowLink>
         </div>
       </ContentSection>
 
@@ -109,16 +127,19 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </ContentSection>
 
-      <ContentSection title="C&S Platforms: Technology for Every Client">
+      <ContentSection title="The C&S Press: The Tangible Asset of Knowledge">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {PLATFORMS.map((p) => (
-            <PlatformCard key={p.path} page={p} />
-          ))}
+          <PublicationCard title="The Quarterly Review" subtitle="The definitive, hardbound journal for deep financial analysis." visual={<QuarterlyThumb />} />
+          <PublicationCard title="The Global Ledger" subtitle="Our ambitious daily financial newspaper, printed in over 7,000 languages." visual={<LedgerThumb />} />
+          <PublicationCard title="The Chetty Compendium" subtitle="The ultimate 10-volume encyclopedia covering the entire spectrum of finance." visual={<CompendiumThumb />} />
         </div>
-        <p className="text-center max-w-3xl mx-auto text-lg text-gray-700 mt-8">{platforms}</p>
+        <p className="text-center max-w-3xl mx-auto text-lg text-gray-700 mt-8">
+          In an era of fleeting digital information, we reaffirm our commitment to substance, clarity, and permanence. The C&S Press is our global print media division, dedicated to
+          producing the world's most insightful, meticulously crafted financial publications.
+        </p>
         <div className="text-center mt-6">
-          <ArrowLink to={PAGES.platforms.path} className="inline-flex items-center">
-            Explore Our Platforms
+          <ArrowLink to={PAGES.press.path} className="inline-flex items-center">
+            Explore The C&S Press
           </ArrowLink>
         </div>
       </ContentSection>
@@ -134,6 +155,53 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <PrincipleCard icon="briefcase" title="Clients First">
             One coverage team holds each relationship and brings in the rest of the firm when the client needs it.
           </PrincipleCard>
+        </div>
+      </ContentSection>
+
+      <ContentSection title="Our Social Contract: A Commitment Beyond Commerce">
+        <div className="p-8 border border-gray-200 bg-gray-50/50 grid grid-cols-1 md:grid-cols-2 gap-12">
+          <div>
+            <h3 className="flex items-center gap-3 text-xl mb-4">
+              <Icon name="life-buoy" className="w-8 h-8 text-blue-900" />
+              Debt Resolution: A Helping Hand
+            </h3>
+            <p className="text-gray-700">
+              As a cornerstone of our CSR commitment, we offer a dedicated Debt Resolution service for individuals in financial distress. This is not a business line; it is a lifeline. We
+              work alongside those facing trouble, providing expert guidance and compassionate support to help them regain their financial footing.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-xl mb-4">Our Pillars of Stewardship</h3>
+            <div className="space-y-6">
+              <StewardshipItem icon="wind" title="Sustainable Operations">
+                Our minimalist values guide our operations, from our energy-efficient green offices to our focus on resource efficiency, minimizing our corporate footprint.
+              </StewardshipItem>
+              <StewardshipItem icon="users" title="Community Philanthropy">
+                We actively partner with NGOs, sponsor community events, and empower our employees to volunteer, ensuring we contribute positively to the societies we serve.
+              </StewardshipItem>
+            </div>
+          </div>
+        </div>
+        <div className="text-center mt-6">
+          <ArrowLink to={PAGES.citizenship.path} className="inline-flex items-center">
+            Explore Our Corporate Citizenship
+          </ArrowLink>
+        </div>
+      </ContentSection>
+
+      <ContentSection title="A Commitment to Stewardship">
+        <div className="text-xl leading-relaxed text-gray-800 space-y-4">
+          <p>
+            "For over five decades, our firm has operated on a simple principle: prudent management of capital with a focus on long-term value. We are not traders; we are owners of
+            businesses. When you partner with us, you become a stakeholder in a collection of carefully selected enterprises that we believe have durable competitive advantages and
+            competent, honest management."
+          </p>
+          <div className="text-right pt-2">
+            <p className="font-bold">A. Chetty, Chairman</p>
+            <TextLink to={PAGES.letters.path}>
+              <span className="text-base">Read our Letters to Shareholders</span>
+            </TextLink>
+          </div>
         </div>
       </ContentSection>
 
@@ -237,5 +305,18 @@ function TerminalDiagram() {
         );
       })}
     </svg>
+  );
+}
+
+/** The original's stewardship item: a blue icon beside a bold title and a line of text. */
+function StewardshipItem({ icon, title, children }: { icon: IconName; title: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-4">
+      <Icon name={icon} className="w-6 h-6 text-blue-900 flex-shrink-0 mt-1" />
+      <div>
+        <h4 className="font-bold">{title}</h4>
+        <p className="text-gray-700">{children}</p>
+      </div>
+    </div>
   );
 }

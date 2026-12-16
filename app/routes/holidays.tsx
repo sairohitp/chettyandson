@@ -46,7 +46,8 @@ export default function Holidays({ loaderData }: Route.ComponentProps) {
           />
           <Note>
             Monday to Friday, excluding each exchange's holidays. Opening and closing auctions are not shown. The Singapore Exchange closes for a lunch break from 12:00 to 13:00. Bengaluru and
-            Delhi trade on the National Stock Exchange of India.
+            Delhi trade on the National Stock Exchange of India. Since 6 December 2026, Nasdaq and NYSE Arca also trade 23 hours a day, from 21:00 New York time on Sunday to 20:00 on
+            Friday with a pause from 20:00 to 21:00; official opening and closing prices are still set at 09:30 and 16:00. Our office hours follow that 23/5 trading day.
           </Note>
         </div>
       </SubSection>

@@ -1,0 +1,54 @@
+{
+  "chart": {
+    "result": [
+      {
+        "meta": {
+          "currency": "INR",
+          "symbol": "^NSEI",
+          "exchangeName": "NSI",
+          "fullExchangeName": "NSE",
+          "instrumentType": "INDEX",
+          "regularMarketTime": 1797415864,
+          "exchangeTimezoneName": "Asia/Kolkata",
+          "regularMarketPrice": 25666.7,
+          "longName": "NIFTY 50",
+          "shortName": "NIFTY 50",
+          "chartPreviousClose": 25931.5,
+          "priceHint": 2
+        },
+        "timestamp": [
+          1797415864
+        ],
+        "indicators": {
+          "quote": [
+            {
+              "open": [
+                25791.150390625
+              ],
+              "close": [
+                25666.69921875
+              ],
+              "low": [
+                25637
+              ],
+              "volume": [
+                0
+              ],
+              "high": [
+                25880.400390625
+              ]
+            }
+          ],
+          "adjclose": [
+            {
+              "adjclose": [
+                25666.69921875
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "error": null
+  }
+}

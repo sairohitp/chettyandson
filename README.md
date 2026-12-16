@@ -10,7 +10,7 @@ Website for Chetty & Son, an Indian investment bank and financial-services group
 
 - Server-rendered pages for every business (investment banking, global markets, research, banking, wealth, asset management, private markets, advisory), six client platforms, insights, the firm and its legal and regulatory pages
 - Firm facts (legal name, registrations, leadership, addresses, email domain) kept in one file, `app/content/firm.ts`; pages show nothing that has not been supplied
-- Live market quotes from Twelve Data, fetched on the server and cached in D1 for 15 minutes; if the provider fails, the last good copy is shown and marked, and prices are never estimated
+- Live market quotes from Yahoo Finance's public chart endpoint (no key), the original design's six tiles for each of eight cities. The Cloudflare version fetches them on the server and caches them in D1 for 15 minutes; if Yahoo fails, the last good copy is shown and marked, and prices are never estimated. The GitHub Pages copy reads `quotes.json`, refreshed every 30 minutes by `.github/workflows/quotes.yml`
 - The original design kept as written: 10px root scale, Inter, Feather icons, hover mega menu, icon cards, Global Operations clock cards and Market Snapshot tiles
 - Global Operations cards for Mumbai, Bengaluru, Delhi, Singapore, Dubai and London, with live local time and exchange status, including the Singapore Exchange lunch break
 - NYSE holidays computed from the exchange's rules
@@ -37,19 +37,18 @@ React 19, React Router 8 (framework mode, server rendering), TypeScript, Tailwin
 | Run the project page tests | `make test` |
 | Run the project page in Docker | `make docker`, then visit http://localhost:8080 |
 
-Live quotes need a Twelve Data API key. Copy `.dev.vars.example` to `.dev.vars` and set `TWELVE_DATA_API_KEY`. Without a key the site works and says that quotes are not configured.
+Live quotes need no key. `node --experimental-strip-types scripts/fetch_quotes.ts quotes.json` fetches every instrument once, to check the feed.
 
 ### Deploy to Cloudflare
 
 1. `npx wrangler d1 create chettyandson`, then put the printed `database_id` in `wrangler.jsonc`.
-2. `npx wrangler secret put TWELVE_DATA_API_KEY`
-3. `npm run deploy` (builds, applies migrations to the remote database and deploys the Worker).
+2. `npm run deploy` (builds, applies migrations to the remote database and deploys the Worker).
 
-Twelve Data's free plan is licensed for personal and internal use. A public site that displays its data needs a plan that permits it.
+Yahoo Finance's terms allow personal, non-commercial use only; commercial use or redistribution needs Yahoo's written permission. See `docs/launch-checklist.md`.
 
 ### Static copy for GitHub Pages
 
-`make pages` builds a pre-rendered copy into `_pages/` for https://sairohitp.github.io/chettyandson/. It has no server, so forms are switched off, live quotes are not shown and search runs in the browser. `make deploy-pages` builds it and commits it to the `gh-pages` branch. GitHub Pages must be set to serve that branch (Settings, Pages). A GitHub Pages site is public on the internet even when the repository is private.
+`make pages` builds a pre-rendered copy into `_pages/` for https://sairohitp.github.io/chettyandson/. It has no server, so forms are switched off, quotes come from `quotes.json` and search runs in the browser. The workflow that refreshes `quotes.json` runs on a schedule only once it is on the default branch (`main`); it can also be started by hand from the Actions tab. `make deploy-pages` builds it and commits it to the `gh-pages` branch. GitHub Pages must be set to serve that branch (Settings, Pages). A GitHub Pages site is public on the internet even when the repository is private.
 
 ### Project structure
 

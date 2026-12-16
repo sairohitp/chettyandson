@@ -2,9 +2,8 @@ import { Suspense, useEffect, useState } from "react";
 import { Await, Link } from "react-router";
 import { FIRM } from "~/content/firm";
 import { formatNumber, formatPercent, formatSigned } from "~/lib/format";
-import { CITIES, cityStatus, DEFAULT_CITY, formatWindows, officeOpen, type City } from "~/lib/markets";
-import { decimalsFor, type MarketResult, type Quote } from "~/lib/quotes";
-import { STATIC_SITE } from "~/lib/target";
+import { CITIES, cityStatus, DEFAULT_CITY, formatWindows, scheduleIn, scheduleOpen, type City, type Instrument } from "~/lib/markets";
+import { fromQuoteFile, type MarketResult, type Quote, type QuoteFile } from "~/lib/quotes";
 import { ContentSection, TextLink } from "./ui";
 
 /** Current time, ticking every second after hydration, as the original clocks did. The server renders its own time first. */
@@ -18,8 +17,8 @@ function useNow(initial: number) {
   return now;
 }
 
-/** The original grey box holding Global Operations and Market Snapshot. */
-export function MarketBoard({ selected, initialNow, market }: { selected: City; initialNow: number; market: Promise<MarketResult> }) {
+/** The original grey box holding Global Operations and Market Snapshot. The static site passes no market promise. */
+export function MarketBoard({ selected, initialNow, market }: { selected: City; initialNow: number; market: Promise<MarketResult> | null }) {
   return (
     <div id="markets" className="bg-gray-50/50 border border-gray-200 p-4 rounded-sm space-y-8">
       <GlobalOperations selected={selected} initialNow={initialNow} />
@@ -32,13 +31,14 @@ function GlobalOperations({ selected, initialNow }: { selected: City; initialNow
   const now = useNow(initialNow);
   return (
     <ContentSection title="Global Operations">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {CITIES.map((c) => (
           <StatusCard key={c.id} city={c} now={now} isSelected={c.id === selected.id} />
         ))}
       </div>
       <p className="text-xs text-gray-500 mt-4 text-right">
-        All hours are displayed in local time. Market hours reflect the regular trading session of the primary exchange; exchange holidays are not reflected. See{" "}
+        All hours are displayed in local time. Office hours follow the US 23/5 trading day, 21:00 New York time on Sunday to 20:00 on Friday with a one-hour pause at
+        20:00. Market hours reflect the regular trading session of the primary exchange; exchange holidays are not reflected. See{" "}
         <TextLink to="/trading-hours">trading hours</TextLink>.
       </p>
     </ContentSection>
@@ -51,8 +51,9 @@ function StatusCard({ city, now, isSelected }: { city: City; now: number; isSele
   const date = new Date(now);
   const s = cityStatus(city, date);
   const marketOpen = s.market === "open";
-  const hours = FIRM.officeHours;
-  const office = hours ? officeOpen(city.timeZone, hours, date) : null;
+  const schedule = FIRM.officeHours;
+  const office = schedule ? scheduleOpen(schedule, date) : null;
+  const officeLocal = schedule ? scheduleIn(schedule, city.timeZone, date) : null;
 
   // As in the original: green when everything shown is open, yellow when part of it is, red when none is.
   const states = office === null ? [marketOpen] : [office, marketOpen];
@@ -79,7 +80,7 @@ function StatusCard({ city, now, isSelected }: { city: City; now: number; isSele
         </p>
       </div>
       <div className="mt-2 flex-grow flex flex-col justify-center">
-        {hours && office !== null && <StatusRow title="Office Hours" timeRange={`${hours.open} - ${hours.close}`} isOpen={office} />}
+        {officeLocal && office !== null && <StatusRow title="Office Hours" timeRange={`${officeLocal.open} - ${officeLocal.close}`} isOpen={office} />}
         <StatusRow title={`Market Hours (${city.exchange.short})`} timeRange={formatWindows(city.exchange.sessions, " - ")} isOpen={marketOpen} />
       </div>
     </Link>
@@ -91,7 +92,9 @@ function StatusRow({ title, timeRange, isOpen }: { title: string; timeRange: str
     <div className="flex items-center justify-between text-base py-2 border-b border-gray-100 last:border-b-0">
       <div>
         <p className="font-semibold text-gray-800">{title}</p>
-        <p className="text-sm text-gray-500 font-mono">{timeRange}</p>
+        <p className="text-sm text-gray-500 font-mono" suppressHydrationWarning>
+          {timeRange}
+        </p>
       </div>
       <div className="flex items-center gap-2" suppressHydrationWarning>
         <div className={`w-2.5 h-2.5 rounded-full ${isOpen ? "bg-green-500" : "bg-red-500"}`}></div>
@@ -104,33 +107,57 @@ function StatusRow({ title, timeRange, isOpen }: { title: string; timeRange: str
 const fmtTime = (ms: number, timeZone: string) =>
   new Date(ms).toLocaleString("en-GB", { timeZone, day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
-function MarketSnapshot({ city, market }: { city: City; market: Promise<MarketResult> }) {
+function MarketSnapshot({ city, market }: { city: City; market: Promise<MarketResult> | null }) {
   return (
     <ContentSection title={`Market Snapshot: ${city.name}`}>
-      <Suspense fallback={<Tiles city={city} placeholder="loading" />}>
-        <Await resolve={market} errorElement={<Tiles city={city} placeholder="unavailable" />}>
-          {(result) => <Snapshot result={result} city={city} />}
-        </Await>
-      </Suspense>
+      {market ? (
+        <Suspense fallback={<Tiles city={city} placeholder="loading" />}>
+          <Await resolve={market} errorElement={<Tiles city={city} placeholder="unavailable" />}>
+            {(result) => <Snapshot result={result} city={city} />}
+          </Await>
+        </Suspense>
+      ) : (
+        <StaticSnapshot city={city} />
+      )}
     </ContentSection>
   );
 }
 
+/** The static site has no server: it reads quotes.json, which a scheduled GitHub workflow refreshes. Read once per visit. */
+let quoteFile: Promise<QuoteFile | null> | null = null;
+const loadQuoteFile = () =>
+  (quoteFile ??= fetch(`${import.meta.env.BASE_URL}quotes.json`, { cache: "no-cache" })
+    .then((r) => (r.ok ? (r.json() as Promise<QuoteFile>) : null))
+    .catch(() => null));
+
+function StaticSnapshot({ city }: { city: City }) {
+  const [file, setFile] = useState<QuoteFile | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    loadQuoteFile().then((f) => live && setFile(f));
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (file === undefined) return <Tiles city={city} placeholder="loading" />;
+  return <Snapshot result={fromQuoteFile(file, city.board.instruments.map((i) => i.symbol))} city={city} />;
+}
+
 function Snapshot({ result, city }: { result: MarketResult; city: City }) {
-  if (result.state === "unconfigured") return <Tiles city={city} placeholder="unconfigured" />;
   if (result.state === "unavailable" || result.quotes.length === 0) return <Tiles city={city} placeholder="unavailable" />;
   const bySymbol = new Map(result.quotes.map((q) => [q.symbol, q]));
   return (
     <>
       <Grid>
         {city.board.instruments.map((i) => (
-          <Tile key={i.symbol} label={i.label} quote={bySymbol.get(i.symbol)} />
+          <Tile key={i.symbol} instrument={i} quote={bySymbol.get(i.symbol)} />
         ))}
       </Grid>
       <p className="text-xs text-gray-500 mt-4 text-right">
         {result.state === "stale" && "New prices could not be fetched, so the last copy is shown. "}
-        Source: Twelve Data{result.fetchedAt ? `, as of ${fmtTime(result.fetchedAt, city.timeZone)} ${city.name} time` : ""}. For informational purposes only. Market data may be delayed. US-listed
-        funds stand in for local indices. See <TextLink to="/legal/market-data">market data terms</TextLink>.
+        Source: Yahoo Finance{result.fetchedAt ? `, as of ${fmtTime(result.fetchedAt, city.timeZone)} ${city.name} time` : ""}. For informational purposes only. Market data may be
+        delayed. Changes are from the previous close. Where a tile names an ETF or a company, it stands in for an instrument with no free feed. See{" "}
+        <TextLink to="/legal/market-data">market data terms</TextLink>.
       </p>
     </>
   );
@@ -139,9 +166,6 @@ function Snapshot({ result, city }: { result: MarketResult; city: City }) {
 const PLACEHOLDER_NOTE = {
   loading: "Loading quotes.",
   unavailable: "Quotes are unavailable right now. Prices are shown only when the provider supplies them; please try again later.",
-  unconfigured: STATIC_SITE
-    ? "Live quotes need a server to fetch them, so they are not shown on this static copy of the site."
-    : "Live quotes are not configured on this deployment. Add a Twelve Data API key to enable them.",
 } as const;
 
 /** The tiles with their labels but no prices, so the layout holds while quotes are missing. */
@@ -150,7 +174,7 @@ function Tiles({ city, placeholder }: { city: City; placeholder: keyof typeof PL
     <>
       <Grid busy={placeholder === "loading"}>
         {city.board.instruments.map((i) => (
-          <Tile key={i.symbol} label={i.label} loading={placeholder === "loading"} />
+          <Tile key={i.symbol} instrument={i} loading={placeholder === "loading"} />
         ))}
       </Grid>
       <p className="text-xs text-gray-500 mt-4 text-right">{PLACEHOLDER_NOTE[placeholder]}</p>
@@ -166,8 +190,12 @@ function Grid({ children, busy = false }: { children: React.ReactNode; busy?: bo
   );
 }
 
-function Tile({ label, quote, loading = false }: { label: string; quote?: Quote; loading?: boolean }) {
-  const d = quote ? decimalsFor(quote) : 2;
+/** Yields to three places, as in the original; large prices to two; otherwise the provider's own precision. */
+const decimalsFor = (q: Quote, unit: Instrument["unit"]) => (unit === "percent" ? 3 : q.price >= 50 ? 2 : (q.decimals ?? 2));
+
+function Tile({ instrument, quote, loading = false }: { instrument: Instrument; quote?: Quote; loading?: boolean }) {
+  const { label, unit } = instrument;
+  const d = quote ? decimalsFor(quote, unit) : 2;
   const tone = !quote ? "text-gray-500" : quote.change > 0 ? "text-green-700" : quote.change < 0 ? "text-red-700" : "text-gray-500";
   return (
     <div className="p-4 border border-gray-200 bg-white text-center rounded-sm shadow-sm">
@@ -176,7 +204,10 @@ function Tile({ label, quote, loading = false }: { label: string; quote?: Quote;
       </h4>
       {quote ? (
         <>
-          <p className="text-xl font-mono mt-2">{formatNumber(quote.price, d)}</p>
+          <p className="text-xl font-mono mt-2">
+            {formatNumber(quote.price, d)}
+            {unit === "percent" ? "%" : ""}
+          </p>
           <div className={`mt-1 text-sm font-semibold ${tone}`}>
             <span>{formatSigned(quote.change, d)}</span>
             <span className="ml-2">({formatPercent(quote.percentChange)})</span>

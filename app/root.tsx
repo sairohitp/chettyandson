@@ -21,7 +21,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body className="font-sans min-h-screen flex flex-col">
         <Header />
-        <main id="main" className="flex-grow w-full max-w-7xl mx-auto px-6 py-12">
+        <main id="main" className="flex-grow w-full max-w-body mx-auto px-6 py-12">
           {children}
         </main>
         <Footer />

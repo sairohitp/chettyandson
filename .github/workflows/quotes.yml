@@ -1,0 +1,56 @@
+# Refreshes quotes.json on the GitHub Pages site, the Market Snapshot's prices for the static copy.
+# Runs every 30 minutes from Sunday to Friday (UTC), which covers every board from Sydney's Monday open to New York's
+# Friday close. Scheduled runs start only once this file is on the default branch; it can also be run by hand.
+name: Refresh market quotes
+
+on:
+  schedule:
+    - cron: "*/30 * * * 0-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market-quotes
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the source
+        uses: actions/checkout@v5
+        with:
+          path: src
+
+      - name: Check out the published site
+        uses: actions/checkout@v5
+        with:
+          ref: gh-pages
+          path: site
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Fetch quotes
+        run: node --experimental-strip-types src/scripts/fetch_quotes.ts site/quotes.json
+
+      - name: Publish new prices
+        working-directory: site
+        run: |
+          git add quotes.json
+          if git diff --cached --quiet; then
+            echo "No price has changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh market quotes"
+          for attempt in 1 2 3; do
+            git push origin HEAD:gh-pages && exit 0
+            git pull --rebase origin gh-pages
+          done
+          exit 1

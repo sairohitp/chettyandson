@@ -56,7 +56,7 @@ export function Header() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:bg-white focus:px-3 focus:py-2 text-base">
         Skip to content
       </a>
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-body mx-auto px-6">
         <div className="relative flex items-center justify-center text-center py-6">
           <div className="absolute right-0 top-1/2 -translate-y-1/2 h-full flex items-center">
             {isSearchVisible ? (
@@ -96,7 +96,7 @@ export function Header() {
         </div>
       </div>
       <div className="w-full border-t border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="max-w-body mx-auto px-6">
           <nav aria-label="Main" className="flex items-center justify-center flex-wrap">
             {NAV.map((group) => (
               <Link
@@ -119,7 +119,7 @@ export function Header() {
       </div>
       {menu && (
         <div className="absolute top-full left-0 w-full bg-white/95 backdrop-blur-md border-b border-l border-r border-gray-200">
-          <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="max-w-body mx-auto px-6 py-6">
             <SubMenu group={menu} />
           </div>
         </div>

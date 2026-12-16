@@ -75,12 +75,15 @@ export const PAGES = {
   capitalMarketsInsights: p("/insights/capital-markets", "Capital Markets", "How deals, listings and takeovers work in India."),
   privateCapitalInsights: p("/insights/private-capital", "Private Capital", "Private credit and co-investment explained."),
   wealthInsights: p("/insights/wealth-and-family", "Wealth & Family", "Family offices, succession and long-term wealth."),
+  press: p("/publications", "The C&S Press", "The Quarterly Review, The Global Ledger and The Chetty Compendium: our print publications.", ["publications", "journal", "newspaper", "encyclopedia", "print", "quarterly review", "global ledger", "compendium"]),
   subscribe: p("/subscribe", "Email Updates", "Choose which insights and announcements we send you.", ["newsletter", "subscribe"]),
 
   // About
   about: p("/about", "About Us", "Who we are, what we do and where we work.", ["firm", "overview"]),
   governance: p("/about/governance", "Ownership & Governance", "How the firm is owned, governed and makes investment decisions.", ["investment committee", "cio", "family office", "leadership"]),
-  presence: p("/about/presence", "Where We Work", "Headquarters in Mumbai, hubs in Bengaluru and Delhi, and international reach through London, Singapore and Dubai.", ["offices", "locations", "mumbai", "bengaluru", "delhi", "london", "singapore", "dubai"]),
+  presence: p("/about/presence", "Where We Work", "Headquarters in Mumbai, hubs in Bengaluru and Delhi, and international reach through New York, London, Dubai, Singapore and Sydney.", ["offices", "locations", "mumbai", "bengaluru", "delhi", "new york", "london", "dubai", "singapore", "sydney"]),
+  citizenship: p("/about/corporate-citizenship", "Corporate Citizenship", "Our debt resolution initiative, sustainability, and community engagement.", ["csr", "debt resolution", "sustainability", "philanthropy", "volunteering", "ngo"]),
+  letters: p("/about/letters", "Letters to Shareholders", "The Chairman's letters on how the firm manages capital.", ["chairman", "shareholders", "a. chetty", "stewardship"]),
   careers: p("/careers", "Careers", "Analyst, associate and experienced roles across the firm.", ["jobs", "internship", "graduate"]),
   newsroom: p("/newsroom", "Newsroom", "Announcements and contacts for journalists.", ["media", "press"]),
   contact: p("/contact", "Contact Us", "Write to the right team, and how we handle what you send.", ["email", "enquiry"]),
@@ -93,7 +96,7 @@ export const PAGES = {
   privacy: p("/legal/privacy", "Privacy Policy", "What this website collects, why, and how long it is kept.", ["data protection", "dpdp"]),
   terms: p("/legal/terms", "Terms of Use", "The terms that apply when you use this website."),
   cookies: p("/legal/cookies", "Cookie Notice", "This website sets no cookies."),
-  marketData: p("/legal/market-data", "Market Data Terms", "Where our quotes come from and how they may be used.", ["quotes", "twelve data"]),
+  marketData: p("/legal/market-data", "Market Data Terms", "Where our quotes come from and how they may be used.", ["quotes", "yahoo finance", "prices"]),
   sitemap: p("/sitemap", "Sitemap", "Every page on this website."),
   feedback: p("/feedback", "Feedback", "Tell us what works on this website and what does not."),
   security: p("/security", "Report a Security Concern", "Report a vulnerability or a website or message impersonating us.", ["phishing", "fraud", "vulnerability"]),
@@ -126,13 +129,16 @@ export const NAV: NavGroup[] = [
   {
     label: "Insights",
     path: PAGES.insights.path,
-    columns: [{ heading: "Insights", pages: [PAGES.capitalMarketsInsights, PAGES.privateCapitalInsights, PAGES.wealthInsights, PAGES.institute, PAGES.subscribe] }],
+    columns: [
+      { heading: "Insights", pages: [PAGES.capitalMarketsInsights, PAGES.privateCapitalInsights, PAGES.wealthInsights, PAGES.institute, PAGES.subscribe] },
+      { heading: "The C&S Press", pages: [PAGES.press] },
+    ],
   },
   {
     label: "About",
     path: PAGES.about.path,
     columns: [
-      { heading: "The Firm", pages: [PAGES.about, PAGES.governance, PAGES.presence, PAGES.careers, PAGES.newsroom, PAGES.contact] },
+      { heading: "The Firm", pages: [PAGES.about, PAGES.governance, PAGES.letters, PAGES.citizenship, PAGES.presence, PAGES.careers, PAGES.newsroom, PAGES.contact] },
       { heading: "Clients", pages: [PAGES.tradingHours, PAGES.regulatory, PAGES.grievance] },
     ],
   },

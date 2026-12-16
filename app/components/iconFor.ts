@@ -2,6 +2,9 @@ import type { IconName } from "./icons";
 
 /** The icon shown on each page's card, as in the original design's icon cards. */
 const PAGE_ICONS: Record<string, IconName> = {
+  "/publications": "book",
+  "/about/corporate-citizenship": "life-buoy",
+  "/about/letters": "mail",
   "/what-we-do": "briefcase",
   "/investment-banking": "briefcase",
   "/investment-banking/mergers-and-acquisitions": "git-merge",

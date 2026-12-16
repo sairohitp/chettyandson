@@ -16,7 +16,7 @@
 		"crons": ["17 3 * * *"]
 	},
 	"vars": {
-		// Seconds a market snapshot is reused before the provider is asked again.
+		// Seconds a market snapshot is reused before Yahoo Finance is asked again.
 		"MARKET_CACHE_SECONDS": "900"
 	},
 	"d1_databases": [
@@ -28,7 +28,5 @@
 			"migrations_dir": "drizzle"
 		}
 	]
-	// Secret (not committed): TWELVE_DATA_API_KEY
-	//   local:      add it to .dev.vars
-	//   production: npx wrangler secret put TWELVE_DATA_API_KEY
+	// Market quotes come from Yahoo Finance's public chart endpoint, which needs no key or secret.
 }

@@ -14,6 +14,7 @@ export const CONTACT_TOPICS = [
   { value: "media", label: "Media" },
   { value: "careers", label: "Careers" },
   { value: "grievance", label: "Complaints" },
+  { value: "debt-resolution", label: "Debt resolution support" },
 ] as const;
 
 export const SUBSCRIPTION_TOPICS = [

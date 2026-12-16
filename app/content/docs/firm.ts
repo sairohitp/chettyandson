@@ -12,7 +12,7 @@ const leadership: Block[] = FIRM.leadership.length
 export const firmDocs: Record<string, Doc> = {
   "/about": {
     heading: "About Chetty & Son",
-    lead: "Chetty & Son is an Indian investment bank and financial-services group. From our headquarters in Mumbai, our regional hubs in Bengaluru and Delhi, and our connections to London, Singapore and Dubai, we advise, finance and invest for companies, institutions, governments and families.",
+    lead: "Chetty & Son is an Indian investment bank and financial-services group, founded in 1970. From our headquarters in Mumbai, our regional hubs in Bengaluru and Delhi, and our connections to New York, London, Dubai, Singapore and Sydney, we advise, finance and invest for companies, institutions, governments and families.",
     sections: [
       {
         title: "What we do",
@@ -75,7 +75,7 @@ export const firmDocs: Record<string, Doc> = {
   },
 
   "/about/presence": {
-    lead: "Headquartered in Mumbai, with regional hubs in Bengaluru and Delhi and connections to London, Singapore and Dubai.",
+    lead: "Headquartered in Mumbai, with regional hubs in Bengaluru and Delhi and connections to New York, London, Dubai, Singapore and Sydney.",
     sections: [
       {
         title: "Locations",
@@ -141,7 +141,7 @@ export const firmDocs: Record<string, Doc> = {
               ["Name", FIRM.legalName ?? "Chetty & Son"],
               ["Headquarters", "Mumbai, India"],
               ["Regional hubs", "Bengaluru and Delhi"],
-              ["International", "London, Singapore and Dubai"],
+              ["International", "New York, London, Dubai, Singapore and Sydney"],
               ["Businesses", "Investment banking, global markets, research, banking, securities services, wealth and asset management, private markets, strategy advisory"],
               ["Ownership", "Owned by the Chetty family through its family office"],
             ],

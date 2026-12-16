@@ -8,7 +8,7 @@ export function Footer() {
   const span = FIRM.founded && FIRM.founded < year ? `${FIRM.founded} - ${year}` : `${year}`;
   return (
     <footer className="w-full text-center border-t border-gray-300 mt-16">
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="max-w-body mx-auto px-6 py-8">
         <nav aria-label="Footer" className="mb-6 flex justify-center items-center flex-wrap gap-x-2 gap-y-2">
           {FOOTER_LINKS.map((page) => (
             <Link key={page.path} to={page.path} className="px-3 py-1 text-base text-gray-600 hover:text-black hover:underline transition-colors duration-200">

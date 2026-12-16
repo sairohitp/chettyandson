@@ -222,8 +222,8 @@ export const legalDocs: Record<string, Doc> = {
       {
         title: "Source",
         blocks: [
-          "Quotes are supplied by [Twelve Data](https://twelvedata.com/terms) and are subject to its terms. Our server fetches them and keeps a copy for up to 15 minutes, so a quote may be up to 15 minutes older than the provider's own delay.",
-          "For markets where the provider does not offer the local index on our plan, we show a US-listed exchange-traded fund that tracks that market, together with the local currency against the US dollar. The name shown for each instrument comes from the provider.",
+          "Quotes come from [Yahoo Finance](https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html) and are subject to its terms. They are refreshed every 15 to 30 minutes during the trading week and may also carry the exchange's own delay. Each change is measured from the previous session's close.",
+          "Where no free feed exists for the instrument shown in a city's snapshot, the closest listed alternative stands in for it and the tile names it: an exchange-traded fund tracking government bonds in London, Singapore, Mumbai and Sydney, copper in Singapore, and BHP Group in Sydney.",
         ],
       },
       {

@@ -1,2 +1,2 @@
 # Copy to .dev.vars for local development. Never commit .dev.vars.
-TWELVE_DATA_API_KEY=
+# No secrets are needed at present: market quotes come from Yahoo Finance's public endpoint without a key.

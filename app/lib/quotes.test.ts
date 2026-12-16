@@ -1,46 +1,50 @@
 import { describe, expect, it } from "vitest";
-import batch from "../server/__fixtures__/twelvedata-quote-batch.json";
-import failure from "../server/__fixtures__/twelvedata-quote-error.json";
-import { decimalsFor, parseQuotes } from "./quotes";
+import nsei from "../server/__fixtures__/yahoo-chart-nsei.json";
+import notFound from "../server/__fixtures__/yahoo-chart-not-found.json";
+import { fromQuoteFile, parseChart, type QuoteFile } from "./quotes";
 
-describe("parseQuotes", () => {
-  it("reads a batch response keyed by symbol, in the order asked", () => {
-    const { quotes, missing } = parseQuotes(batch, ["EUR/USD", "AAPL"]);
-    expect(missing).toEqual([]);
-    expect(quotes.map((q) => q.symbol)).toEqual(["EUR/USD", "AAPL"]);
-    const aapl = quotes[1];
-    expect(aapl).toMatchObject({ name: "Apple Inc.", currency: "USD", price: 338.64999, change: -2.78, marketOpen: false });
-    expect(aapl.asOf).toBe(1797022740 * 1000);
-    expect(quotes[0].currency).toBeNull();
+// The fixture's last price is from 16 December 2026; parse it as of shortly afterwards.
+const asOf = 1797415864 * 1000;
+const soon = asOf + 3600 * 1000;
+
+describe("parseChart", () => {
+  it("reads a Yahoo Finance chart response, measuring the change from the previous close", () => {
+    const q = parseChart(nsei, "^NSEI", soon)!;
+    expect(q).toMatchObject({ symbol: "^NSEI", name: "NIFTY 50", currency: "INR", price: 25666.7, decimals: 2, asOf });
+    expect(q.change).toBeCloseTo(25666.7 - 25931.5, 6);
+    expect(q.percentChange).toBeCloseTo(((25666.7 - 25931.5) / 25931.5) * 100, 6);
   });
 
-  it("reads a single-symbol response, which is not keyed", () => {
-    const { quotes } = parseQuotes((batch as Record<string, unknown>).AAPL, ["AAPL"]);
-    expect(quotes).toHaveLength(1);
+  it("returns nothing for an unknown symbol rather than inventing a price", () => {
+    expect(parseChart(notFound, "NOSUCHSYMBOLXYZ", soon)).toBeNull();
+    expect(parseChart(null, "X", soon)).toBeNull();
   });
 
-  it("reports a whole-request error without inventing prices", () => {
-    const result = parseQuotes(failure, ["SPY", "QQQ"]);
-    expect(result.quotes).toEqual([]);
-    expect(result.missing).toEqual(["SPY", "QQQ"]);
-    expect(result.error).toMatch(/demo/);
+  it("rejects a missing price or previous close", () => {
+    const body = structuredClone(nsei) as { chart: { result: { meta: Record<string, unknown> }[] } };
+    body.chart.result[0].meta.chartPreviousClose = undefined;
+    expect(parseChart(body, "^NSEI", soon)).toBeNull();
   });
 
-  it("marks individual symbols that failed or are absent as missing", () => {
-    const body = { ...batch, SPY: failure };
-    const { quotes, missing } = parseQuotes(body, ["AAPL", "SPY", "DIA"]);
-    expect(quotes.map((q) => q.symbol)).toEqual(["AAPL"]);
-    expect(missing).toEqual(["SPY", "DIA"]);
+  it("treats a price more than ten days old as missing", () => {
+    expect(parseChart(nsei, "^NSEI", asOf + 11 * 24 * 3600 * 1000)).toBeNull();
+  });
+});
+
+describe("fromQuoteFile", () => {
+  const q = parseChart(nsei, "^NSEI", soon)!;
+  const file: QuoteFile = { fetchedAt: soon, quotes: { "^NSEI": q } };
+
+  it("picks one board's quotes and lists the rest as missing", () => {
+    const r = fromQuoteFile(file, ["^NSEI", "^BSESN"]);
+    expect(r.state).toBe("fresh");
+    expect(r.quotes.map((x) => x.symbol)).toEqual(["^NSEI"]);
+    expect(r.missing).toEqual(["^BSESN"]);
+    expect(r.fetchedAt).toBe(soon);
   });
 
-  it("rejects entries with non-numeric prices", () => {
-    const { missing } = parseQuotes({ AAPL: { ...(batch as Record<string, object>).AAPL, close: "n/a" } }, ["AAPL"]);
-    expect(missing).toEqual(["AAPL"]);
-  });
-
-  it("shows more decimals for currency pairs", () => {
-    expect(decimalsFor({ symbol: "EUR/USD", price: 1.07 })).toBe(4);
-    expect(decimalsFor({ symbol: "USD/INR", price: 88.1 })).toBe(3);
-    expect(decimalsFor({ symbol: "SPY", price: 600 })).toBe(2);
+  it("is unavailable without a file or without any of the board's quotes", () => {
+    expect(fromQuoteFile(null, ["^NSEI"]).state).toBe("unavailable");
+    expect(fromQuoteFile(file, ["^AXJO"]).state).toBe("unavailable");
   });
 });

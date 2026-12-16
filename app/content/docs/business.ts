@@ -76,7 +76,7 @@ export const businessDocs: Record<string, Doc> = {
       {
         title: "Cross-border",
         blocks: [
-          "Indian companies buying abroad and international companies entering India need a bank that works on both sides. Our teams in Mumbai, Bengaluru and Delhi work with investors and counterparties through London, Singapore and Dubai.",
+          "Indian companies buying abroad and international companies entering India need a bank that works on both sides. Our teams in Mumbai, Bengaluru and Delhi work with investors and counterparties through New York, London, Dubai, Singapore and Sydney.",
         ],
       },
     ],
