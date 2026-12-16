@@ -6,11 +6,11 @@ import { Link } from "react-router";
 /** Home page card: a small visual, the title and one line. */
 export function PublicationCard({ title, subtitle, visual }: { title: string; subtitle: string; visual: ReactNode }) {
   return (
-    <div className="p-6 border border-gray-200 bg-gray-50/50 flex flex-col items-center text-center h-full">
-      <div className="w-full h-32 flex items-center justify-center mb-4" aria-hidden="true">
+    <div className="cert guilloche p-5 flex flex-col items-center text-center h-full">
+      <div className="w-full h-32 flex items-center justify-center mb-3" aria-hidden="true">
         {visual}
       </div>
-      <h3 className="text-xl">{title}</h3>
+      <h3 className="text-xl font-serif">{title}</h3>
       <p className="text-gray-600 flex-grow mt-2">{subtitle}</p>
     </div>
   );

@@ -20,7 +20,7 @@ function useNow(initial: number) {
 /** The original grey box holding Global Operations and Market Snapshot. The static site passes no market promise. */
 export function MarketBoard({ selected, initialNow, market }: { selected: City; initialNow: number; market: Promise<MarketResult> | null }) {
   return (
-    <div id="markets" className="bg-gray-50/50 border border-gray-200 p-4 rounded-sm space-y-8">
+    <div id="markets" className="cert guilloche p-5 space-y-8">
       <GlobalOperations selected={selected} initialNow={initialNow} />
       <MarketSnapshot city={selected} market={market} />
     </div>

@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { iconForPage } from "~/components/iconFor";
 import { Icon } from "~/components/icons";
 import { MarketBoard } from "~/components/MarketBoard";
 import { CompendiumThumb, LedgerThumb, PublicationCard, QuarterlyThumb } from "~/components/Press";
-import { ArrowLink, ArticleCard, ContentSection, FeatureCard, ListLink, PrincipleCard, TextLink } from "~/components/ui";
+import { ArrowLink, ContentSection, ListLink, Panel, PrincipleCard, TextLink } from "~/components/ui";
 import { DOCS } from "~/content/docs";
-import { formatDate, sortedArticles } from "~/content/insights";
+import { formatDate, getCategory, sortedArticles } from "~/content/insights";
 import { getCity } from "~/lib/markets";
 import { PAGES, pageMeta, type Page } from "~/lib/site";
 import { STATIC_SITE } from "~/lib/target";
@@ -29,6 +29,12 @@ const FEATURES: { page: Page; subtitle: string }[] = [
   { page: PAGES.advisory, subtitle: "Strategy and Transformation" },
 ];
 
+/** The businesses grouped as clients meet them: those that advise and finance, and those that invest and preserve. */
+const GROUPS = [
+  { title: "Advise & Finance", paths: [PAGES.investmentBanking.path, PAGES.markets.path, PAGES.banking.path, PAGES.advisory.path] },
+  { title: "Invest & Preserve", paths: [PAGES.wealth.path, PAGES.familyOffice.path, PAGES.assetManagement.path, PAGES.privateMarkets.path] },
+];
+
 const PLATFORMS = [PAGES.terminal, PAGES.portal, PAGES.treasury, PAGES.ledger, PAGES.assist, PAGES.equityPlans];
 
 /** The five capabilities on the C&S Terminal page, placed around the diagram as in the original. */
@@ -48,9 +54,8 @@ export function loader({ request }: Route.LoaderArgs) {
   return {
     now: Date.now(),
     market,
-    features: FEATURES.map((f) => ({ path: f.page.path, title: f.page.title, subtitle: f.subtitle, text: lead(f.page.path) })),
+    features: FEATURES.map((f) => ({ path: f.page.path, title: f.page.title, subtitle: f.subtitle, summary: f.page.summary })),
     terminal: lead(PAGES.terminal.path),
-    platforms: lead(PAGES.platforms.path),
   };
 }
 
@@ -61,91 +66,141 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const [hydrated, setHydrated] = useState(!STATIC_SITE);
   useEffect(() => setHydrated(true), []);
   const city = getCity(hydrated ? params.get("city") : null);
-  const { features, terminal, platforms } = loaderData;
+  const { features, terminal } = loaderData;
 
   return (
-    <div className="space-y-24">
+    <div className="space-y-14">
       <MarketBoard selected={city} initialNow={loaderData.now} market={loaderData.market} />
 
-      <ContentSection title="C&S Terminal: Markets on One Screen">
-        <div className="flex flex-col gap-8">
-          <div className="w-full relative border border-gray-200 bg-gray-50 flex items-center justify-center" style={{ height: "225px" }}>
-            <TerminalDiagram />
-            <div className="absolute bottom-2 right-2 p-1 px-2 border border-gray-400 bg-white text-xs font-semibold text-gray-700">Our Terminal's North Star</div>
-          </div>
-          <div className="w-full">
-            <p className="text-gray-800 text-lg text-left">{terminal}</p>
-            <ArrowLink to={PAGES.terminal.path}>Explore C&S Terminal</ArrowLink>
-          </div>
-        </div>
-      </ContentSection>
-
-      <ContentSection title="C&S Platforms: Technology for Every Client">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {PLATFORMS.map((p) => (
-            <PlatformCard key={p.path} page={p} />
+      <ContentSection title="What We Do">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {GROUPS.map((g) => (
+            <Panel key={g.title} title={g.title}>
+              <ul className="divide-y divide-gray-200">
+                {features
+                  .filter((f) => g.paths.includes(f.path))
+                  .map((f) => (
+                    <li key={f.path} className="py-3 first:pt-0 last:pb-0">
+                      <Link to={f.path} prefetch="intent" className="group flex items-start gap-3">
+                        <span className="mt-0.5 w-9 h-9 flex-shrink-0 rounded-full border border-gray-300 bg-gray-50 flex items-center justify-center">
+                          <Icon name={iconForPage(f.path, f.title)} className="w-5 h-5 text-gray-700" />
+                        </span>
+                        <span>
+                          <span className="block font-serif font-bold text-[1.4rem] text-gray-900 group-hover:underline">{f.title}</span>
+                          <span className="block text-xs uppercase tracking-wider text-gray-500 mt-0.5">{f.subtitle}</span>
+                          <span className="block text-gray-700 mt-1">{f.summary}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
+            </Panel>
           ))}
         </div>
-        <p className="text-center max-w-3xl mx-auto text-lg text-gray-700 mt-8">{platforms}</p>
-        <div className="text-center mt-6">
-          <ArrowLink to={PAGES.platforms.path} className="inline-flex items-center">
-            Explore Our Platforms
+        <div className="text-right">
+          <ArrowLink to={PAGES.whatWeDo.path} className="mt-1 inline-flex items-center">
+            All Businesses
           </ArrowLink>
         </div>
       </ContentSection>
 
-      {features.map((f) => (
-        <ContentSection key={f.path} title={`${f.title}: ${f.subtitle}`}>
-          <FeatureCard icon={iconForPage(f.path, f.title)} to={f.path} linkLabel={`Explore ${f.title}`}>
-            {f.text}
-          </FeatureCard>
-        </ContentSection>
-      ))}
-
-      <ContentSection title="Insights: Notes From Across the Firm" id="insights">
-        <div className="space-y-6">
-          {sortedArticles()
-            .slice(0, 4)
-            .map((a) => (
-              <ArticleCard
-                key={a.id}
-                to={`/insights/articles/${a.id}`}
-                title={a.title}
-                summary={a.summary}
-                byline={
-                  <>
-                    {a.author}, <time dateTime={a.date}>{formatDate(a.date)}</time>
-                  </>
-                }
-              />
-            ))}
-        </div>
-        <div className="text-center mt-6">
-          <ArrowLink to={PAGES.insights.path} className="inline-flex items-center">
-            All Insights
-          </ArrowLink>
+      <ContentSection title="C&S Terminal: Markets on One Screen">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+          <div className="md:col-span-3">
+            <div className="w-full relative cert flex items-center justify-center p-1" style={{ height: "210px" }}>
+              <TerminalDiagram />
+              <div className="absolute bottom-2 right-2 p-1 px-2 border border-gray-400 bg-white text-xs font-semibold text-gray-700">Our Terminal's North Star</div>
+            </div>
+            <p className="text-gray-800 mt-4">{terminal}</p>
+            <ArrowLink to={PAGES.terminal.path}>Explore C&S Terminal</ArrowLink>
+          </div>
+          <Panel title="C&S Platforms" className="md:col-span-2">
+            <ul className="divide-y divide-gray-200">
+              {PLATFORMS.map((p) => (
+                <li key={p.path} className="py-2 first:pt-0">
+                  <Link to={p.path} prefetch="intent" className="group flex items-start gap-2.5">
+                    <Icon name={iconForPage(p.path, p.title)} className="w-4 h-4 mt-0.5 flex-shrink-0 text-gray-600" />
+                    <span>
+                      <span className="block font-semibold text-gray-900 group-hover:underline">{p.title}</span>
+                      <span className="block text-sm text-gray-600 mt-0.5">{p.summary}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <ArrowLink to={PAGES.platforms.path} className="mt-3 inline-flex items-center">
+              Explore Our Platforms
+            </ArrowLink>
+          </Panel>
         </div>
       </ContentSection>
+
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
+        <div className="md:col-span-3">
+          <ContentSection title="Insights: Notes From Across the Firm" id="insights">
+            <ul className="divide-y divide-gray-200 border-b border-gray-200">
+              {sortedArticles()
+                .slice(0, 4)
+                .map((a) => (
+                  <li key={a.id} className="py-3 first:pt-0">
+                    <p className="text-xs uppercase tracking-wider text-gray-500">
+                      {getCategory(a.category)?.page.title} | <time dateTime={a.date}>{formatDate(a.date)}</time>
+                    </p>
+                    <h3 className="mt-1 font-serif text-[1.5rem] leading-snug">
+                      <Link to={`/insights/articles/${a.id}`} prefetch="intent" className="hover:underline">
+                        {a.title}
+                      </Link>
+                    </h3>
+                    <p className="mt-1 text-gray-700 line-clamp-2">{a.summary}</p>
+                  </li>
+                ))}
+            </ul>
+            <ArrowLink to={PAGES.insights.path} className="mt-3 inline-flex items-center">
+              All Insights
+            </ArrowLink>
+          </ContentSection>
+        </div>
+        <div className="md:col-span-2">
+          <ContentSection title="A Commitment to Stewardship">
+            <figure className="cert guilloche p-5">
+              <span className="block font-serif text-6xl leading-none text-gray-400 -mb-2" aria-hidden="true">
+                &ldquo;
+              </span>
+              <blockquote className="font-serif italic text-[1.45rem] leading-relaxed text-gray-800">
+                For over five decades, our firm has operated on a simple principle: prudent management of capital with a focus on long-term value. We are not traders; we are owners of
+                businesses. When you partner with us, you become a stakeholder in a collection of carefully selected enterprises that we believe have durable competitive advantages and
+                competent, honest management.
+              </blockquote>
+              <figcaption className="mt-4 pt-3 border-t border-gray-300 text-right">
+                <p className="font-serif font-bold">A. Chetty, Chairman</p>
+                <TextLink to={PAGES.letters.path}>
+                  <span className="text-sm">Read our Letters to Shareholders</span>
+                </TextLink>
+              </figcaption>
+            </figure>
+          </ContentSection>
+        </div>
+      </div>
 
       <ContentSection title="The C&S Press: The Tangible Asset of Knowledge">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <PublicationCard title="The Quarterly Review" subtitle="The definitive, hardbound journal for deep financial analysis." visual={<QuarterlyThumb />} />
           <PublicationCard title="The Global Ledger" subtitle="Our ambitious daily financial newspaper, printed in over 7,000 languages." visual={<LedgerThumb />} />
           <PublicationCard title="The Chetty Compendium" subtitle="The ultimate 10-volume encyclopedia covering the entire spectrum of finance." visual={<CompendiumThumb />} />
         </div>
-        <p className="text-center max-w-3xl mx-auto text-lg text-gray-700 mt-8">
-          In an era of fleeting digital information, we reaffirm our commitment to substance, clarity, and permanence. The C&S Press is our global print media division, dedicated to
-          producing the world's most insightful, meticulously crafted financial publications.
-        </p>
-        <div className="text-center mt-6">
-          <ArrowLink to={PAGES.press.path} className="inline-flex items-center">
+        <div className="flex flex-col md:flex-row md:items-end gap-3 md:gap-8 pt-1">
+          <p className="text-gray-700 flex-grow">
+            In an era of fleeting digital information, we reaffirm our commitment to substance, clarity, and permanence. The C&S Press is our global print media division, dedicated to
+            producing the world's most insightful, meticulously crafted financial publications.
+          </p>
+          <ArrowLink to={PAGES.press.path} className="inline-flex items-center flex-shrink-0">
             Explore The C&S Press
           </ArrowLink>
         </div>
       </ContentSection>
 
       <ContentSection title="Guiding Principles">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 pt-4">
+        <div className="cert grid grid-cols-1 md:grid-cols-3 md:divide-x divide-gray-200 py-5">
           <PrincipleCard icon="shield" title="Integrity Without Exception">
             We would rather lose a mandate than win it in a way we could not explain to a regulator, a client or our own families.
           </PrincipleCard>
@@ -159,9 +214,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </ContentSection>
 
       <ContentSection title="Our Social Contract: A Commitment Beyond Commerce">
-        <div className="p-8 border border-gray-200 bg-gray-50/50 grid grid-cols-1 md:grid-cols-2 gap-12">
+        <div className="cert p-6 grid grid-cols-1 md:grid-cols-2 gap-8 md:divide-x divide-gray-200">
           <div>
-            <h3 className="flex items-center gap-3 text-xl mb-4">
+            <h3 className="flex items-center gap-3 text-xl font-serif mb-3">
               <Icon name="life-buoy" className="w-8 h-8 text-blue-900" />
               Debt Resolution: A Helping Hand
             </h3>
@@ -170,9 +225,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               work alongside those facing trouble, providing expert guidance and compassionate support to help them regain their financial footing.
             </p>
           </div>
-          <div>
-            <h3 className="text-xl mb-4">Our Pillars of Stewardship</h3>
-            <div className="space-y-6">
+          <div className="md:pl-8">
+            <h3 className="text-xl font-serif mb-3">Our Pillars of Stewardship</h3>
+            <div className="space-y-4">
               <StewardshipItem icon="wind" title="Sustainable Operations">
                 Our minimalist values guide our operations, from our energy-efficient green offices to our focus on resource efficiency, minimizing our corporate footprint.
               </StewardshipItem>
@@ -182,64 +237,47 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </div>
           </div>
         </div>
-        <div className="text-center mt-6">
-          <ArrowLink to={PAGES.citizenship.path} className="inline-flex items-center">
+        <div className="text-right">
+          <ArrowLink to={PAGES.citizenship.path} className="mt-1 inline-flex items-center">
             Explore Our Corporate Citizenship
           </ArrowLink>
         </div>
       </ContentSection>
 
-      <ContentSection title="A Commitment to Stewardship">
-        <div className="text-xl leading-relaxed text-gray-800 space-y-4">
-          <p>
-            "For over five decades, our firm has operated on a simple principle: prudent management of capital with a focus on long-term value. We are not traders; we are owners of
-            businesses. When you partner with us, you become a stakeholder in a collection of carefully selected enterprises that we believe have durable competitive advantages and
-            competent, honest management."
-          </p>
-          <div className="text-right pt-2">
-            <p className="font-bold">A. Chetty, Chairman</p>
-            <TextLink to={PAGES.letters.path}>
-              <span className="text-base">Read our Letters to Shareholders</span>
-            </TextLink>
-          </div>
+      <div className="guilloche border-t-[3px] border-double border-gray-800 px-5 py-6 space-y-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <ContentSection title="Regulatory & Client Information">
+            <p>
+              Regulated services are provided by the Chetty & Son entity registered for each activity. Registration details for each regulated entity are listed in our Regulatory
+              Disclosures. Investments in securities market are subject to market risks; read all the related documents carefully before investing.
+            </p>
+            <p className="pt-3 border-t border-gray-200 text-gray-600">
+              This website is for information only and does not constitute an offer or solicitation to buy or sell any security or service. Please review our full legal disclaimer for more
+              information.
+            </p>
+            <ul className="space-y-2 pt-1">
+              <ListLink to={PAGES.disclaimer.path}>Read Full Disclaimer</ListLink>
+              <ListLink to={PAGES.regulatory.path}>Regulatory Disclosures</ListLink>
+              <ListLink to={PAGES.grievance.path}>Grievance Redressal</ListLink>
+              <ListLink to={PAGES.contact.path}>Contact Our Teams</ListLink>
+            </ul>
+          </ContentSection>
+          <ContentSection title="Official Notice">
+            <p>
+              If you have any questions about our services, please direct them to the relevant team through our contact page. We do not make investment recommendations through unsolicited
+              correspondence.
+            </p>
+            <p className="pt-3 border-t border-gray-200 text-gray-600">
+              All official communications from the firm are published on this website. Please refer to the respective sections for authorised information.
+            </p>
+          </ContentSection>
         </div>
-      </ContentSection>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-12 pt-8 border-t border-gray-200">
-        <ContentSection title="Regulatory & Client Information">
-          <p>
-            Regulated services are provided by the Chetty & Son entity registered for each activity. Registration details for each regulated entity are listed in our Regulatory
-            Disclosures. Investments in securities market are subject to market risks; read all the related documents carefully before investing.
-          </p>
-          <p className="mt-4 pt-4 border-t border-gray-200 text-gray-600">
-            This website is for information only and does not constitute an offer or solicitation to buy or sell any security or service. Please review our full legal disclaimer for more
-            information.
-          </p>
-          <ul className="space-y-3 pt-2">
-            <ListLink to={PAGES.disclaimer.path}>Read Full Disclaimer</ListLink>
-            <ListLink to={PAGES.regulatory.path}>Regulatory Disclosures</ListLink>
-            <ListLink to={PAGES.grievance.path}>Grievance Redressal</ListLink>
-            <ListLink to={PAGES.contact.path}>Contact Our Teams</ListLink>
-          </ul>
-        </ContentSection>
-        <ContentSection title="Official Notice">
-          <p>
-            If you have any questions about our services, please direct them to the relevant team through our contact page. We do not make investment recommendations through unsolicited
-            correspondence.
-          </p>
-          <p className="mt-4 pt-4 border-t border-gray-200 text-gray-600">
-            All official communications from the firm are published on this website. Please refer to the respective sections for authorised information.
-          </p>
-        </ContentSection>
-      </div>
-
-      <div className="border-t border-gray-200 pt-12">
         <ContentSection title="Fraudulent Claims Notice">
           <p className="font-semibold text-red-900">
             Unauthorised individuals or organisations may use the Chetty & Son name and logo to solicit money or personal information. Chetty & Son, its employees and its affiliates will never use
             social media or messaging apps to ask you to invest, to pay fees, or to share passwords, OTPs or UPI PINs.
           </p>
-          <p className="mt-4">
+          <p>
             If you are contacted in this way by anyone claiming to represent Chetty & Son, do not respond or make any payment. Report financial fraud to the National Cyber Crime Helpline on 1930 or
             at{" "}
             <a href="https://cybercrime.gov.in" className="text-blue-900 hover:underline" rel="noopener noreferrer" target="_blank">
@@ -249,24 +287,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </p>
         </ContentSection>
       </div>
-    </div>
-  );
-}
-
-/** The original publication card, carrying a platform: a visual, the title and one line. */
-function PlatformCard({ page }: { page: Page }) {
-  return (
-    <div className="p-6 border border-gray-200 bg-gray-50/50 flex flex-col items-center text-center h-full">
-      <div className="w-full h-32 flex items-center justify-center mb-4">
-        <div className="w-24 h-24 bg-white border border-gray-200 rounded-full flex items-center justify-center">
-          <Icon name={iconForPage(page.path, page.title)} className="w-12 h-12 text-gray-700" />
-        </div>
-      </div>
-      <h3 className="text-xl">{page.title}</h3>
-      <p className="text-gray-600 flex-grow mt-2">{page.summary}</p>
-      <ArrowLink to={page.path} className="mt-4 inline-flex items-center">
-        Learn More<span className="sr-only">: {page.title}</span>
-      </ArrowLink>
     </div>
   );
 }

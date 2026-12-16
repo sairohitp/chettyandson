@@ -11,7 +11,7 @@ npm run build:pages
 mkdir -p _pages
 cp -R build/client/chettyandson/. _pages/   # pre-rendered pages, written under the basename
 cp -R build/client/assets _pages/assets
-cp build/client/favicon.svg _pages/
+cp build/client/favicon.svg build/client/*.webp _pages/
 cp build/client/index.html _pages/404.html   # app shell: unknown paths render the not-found page in the browser
 touch _pages/.nojekyll                       # serve folders that start with an underscore as-is
 node --experimental-strip-types scripts/fetch_quotes.ts _pages/quotes.json \

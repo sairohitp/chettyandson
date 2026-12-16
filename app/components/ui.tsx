@@ -9,11 +9,11 @@ import { Icon, type IconName } from "./icons";
 
 type Crumb = { label: string; to?: string };
 
-/** The original section: a bold title over a hairline, then the body. */
+/** A section: an engraved small-capital title over a double rule, after the firm's emblem, then the body. */
 export function ContentSection({ title, id, children }: { title: ReactNode; id?: string; children: ReactNode }) {
   return (
     <section id={id} className="w-full">
-      <h2 className="border-b border-gray-200 pb-3 mb-6">{title}</h2>
+      <h2 className="engraved text-[1.3rem] text-gray-900 rule-double pb-2 mb-5">{title}</h2>
       <div className="section-body text-base leading-relaxed">{children}</div>
     </section>
   );
@@ -21,14 +21,14 @@ export function ContentSection({ title, id, children }: { title: ReactNode; id?:
 
 /** Lead paragraph directly under a page's title. */
 export function Lead({ children }: { children: ReactNode }) {
-  return <p className="text-xl leading-relaxed text-gray-800 -mt-4 mb-12">{children}</p>;
+  return <p className="font-serif text-[1.4rem] leading-relaxed text-gray-800 mb-8">{children}</p>;
 }
 
 /** A sub-section inside a page: a rule, then a larger heading. */
 export function SubSection({ title, id, center = false, children }: { title: string; id?: string; center?: boolean; children: ReactNode }) {
   return (
-    <div id={id} className="pt-8 border-t border-gray-200">
-      <h3 className={`mb-8 text-2xl ${center ? "text-center" : ""}`}>{title}</h3>
+    <div id={id} className="pt-6 border-t border-gray-300">
+      <h3 className={`mb-5 text-2xl font-serif ${center ? "text-center" : ""}`}>{title}</h3>
       {children}
     </div>
   );
@@ -58,6 +58,20 @@ export function Breadcrumb({ trail }: { trail: Crumb[] }) {
         ))}
       </ol>
     </nav>
+  );
+}
+
+/** A framed panel with a guilloche title band, for grouping related items. */
+export function Panel({ title, className = "", children }: { title?: string; className?: string; children: ReactNode }) {
+  return (
+    <div className={`cert ${className}`}>
+      {title && (
+        <div className="guilloche border-b border-gray-800 px-4 py-2">
+          <h3 className="engraved text-[1.05rem] text-gray-900">{title}</h3>
+        </div>
+      )}
+      <div className="p-4">{children}</div>
+    </div>
   );
 }
 
@@ -102,7 +116,7 @@ export function SummaryCard({ icon, title, to, linkLabel = "Learn More", childre
         <div className="flex-shrink-0 w-12 h-12 bg-white border border-gray-200 rounded-full flex items-center justify-center">
           <Icon name={icon} className="w-6 h-6 text-gray-700" />
         </div>
-        <h3 className="text-xl">{title}</h3>
+        <h3 className="text-xl font-serif">{title}</h3>
       </div>
       <p className="text-gray-700 flex-grow">{children}</p>
       <ArrowLink to={to} className="mt-4 flex items-center self-start">
@@ -152,11 +166,11 @@ export function ServiceItem({ icon, title, children }: { icon: IconName; title: 
 /** The original principle column: centred icon circle, title and text. */
 export function PrincipleCard({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
   return (
-    <div className="text-center">
-      <div className="w-16 h-16 bg-gray-100 border border-gray-200 rounded-full mx-auto flex items-center justify-center mb-4">
-        <Icon name={icon} className="w-8 h-8 text-gray-700" />
+    <div className="text-center px-5 py-3 md:py-0">
+      <div className="w-14 h-14 bg-gray-50 border border-gray-300 rounded-full mx-auto flex items-center justify-center mb-3">
+        <Icon name={icon} className="w-7 h-7 text-gray-700" />
       </div>
-      <h3 className="mb-2">{title}</h3>
+      <h3 className="mb-2 font-serif text-[1.35rem]">{title}</h3>
       <p className="text-gray-600">{children}</p>
     </div>
   );
@@ -267,9 +281,9 @@ export function Mail({ box, children }: { box: string; children?: ReactNode }) {
 /** The original article card: byline, title, summary and "Read More". */
 export function ArticleCard({ byline, title, summary, to }: { byline: ReactNode; title: string; summary: string; to: string }) {
   return (
-    <div className="p-6 border border-gray-200 bg-gray-50/50">
-      <p className="text-sm text-gray-500">{byline}</p>
-      <h3 className="mt-1 text-2xl">{title}</h3>
+    <div className="p-5 border border-gray-300 bg-white">
+      <p className="text-xs uppercase tracking-wider text-gray-500">{byline}</p>
+      <h3 className="mt-1 text-2xl font-serif">{title}</h3>
       <p className="mt-3 text-gray-700">{summary}</p>
       <ArrowLink to={to}>
         Read More<span className="sr-only">: {title}</span>

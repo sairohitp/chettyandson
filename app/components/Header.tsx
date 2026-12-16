@@ -57,7 +57,7 @@ export function Header() {
         Skip to content
       </a>
       <div className="max-w-body mx-auto px-6">
-        <div className="relative flex items-center justify-center text-center py-6">
+        <div className="relative flex items-center justify-center text-center py-4">
           <div className="absolute right-0 top-1/2 -translate-y-1/2 h-full flex items-center">
             {isSearchVisible ? (
               <form role="search" onSubmit={handleSearch} className="flex items-center bg-white border border-gray-300 rounded-full shadow-sm">
@@ -87,15 +87,22 @@ export function Header() {
             )}
           </div>
           <div className="flex flex-col items-center">
-            <Link to="/" className="text-gray-900" aria-label={`${SITE.name}, home`}>
-              <h1>{SITE.name}</h1>
-              {/* The original read "EST. MCMLXX"; the year shows once the firm confirms it in content/firm.ts. */}
-              <p className="text-base text-gray-500 mt-2">{FIRM.founded ? `EST. ${toRoman(FIRM.founded)}` : "MUMBAI"}</p>
+            <Link to="/" className="text-gray-900 flex items-center gap-4" aria-label={`${SITE.name}, home`}>
+              {/* The firm's emblem, engraved in the manner of a banknote. */}
+              <img src={`${import.meta.env.BASE_URL}emblem-portrait.webp`} alt="" width={44} height={56} className="h-[4.6rem] md:h-[5.6rem] w-auto" />
+              <div className="flex flex-col items-center">
+                <h1 className="font-serif font-bold uppercase tracking-[0.1em] md:tracking-[0.16em] text-[1.9rem] md:text-[2.4rem] leading-none">{SITE.name}</h1>
+                <span className="flex items-center gap-2 w-full mt-2 text-gray-500">
+                  <span className="flex-grow border-t border-gray-400"></span>
+                  <span className="engraved text-[0.95rem] tracking-[0.3em]">{FIRM.founded ? `EST. ${toRoman(FIRM.founded)}` : "MUMBAI"}</span>
+                  <span className="flex-grow border-t border-gray-400"></span>
+                </span>
+              </div>
             </Link>
           </div>
         </div>
       </div>
-      <div className="w-full border-t border-b border-gray-200">
+      <div className="w-full border-t-[3px] border-double border-gray-800 border-b border-b-gray-300">
         <div className="max-w-body mx-auto px-6">
           <nav aria-label="Main" className="flex items-center justify-center flex-wrap">
             {NAV.map((group) => (
@@ -109,7 +116,7 @@ export function Header() {
                 }}
                 onFocus={() => setActiveMenu(group.label)}
                 aria-expanded={activeMenu === group.label}
-                className="px-3 py-2 text-lg text-gray-600 hover:text-black transition-colors duration-200"
+                className="engraved px-4 py-2.5 text-[1.05rem] text-gray-700 hover:text-black transition-colors duration-200"
               >
                 {group.label}
               </Link>
@@ -136,7 +143,7 @@ function SubMenu({ group }: { group: NavGroup }) {
     <div className={GRID_COLS[cols]}>
       {group.columns.map((col) => (
         <div key={col.heading}>
-          <h3 className="text-black border-b border-gray-200 pb-2 mb-3">{col.heading}</h3>
+          <h3 className="engraved text-[1.05rem] text-black rule-double pb-2 mb-3">{col.heading}</h3>
           <ul className="space-y-2 text-base">
             {col.pages.map((page) => (
               <li key={page.path}>

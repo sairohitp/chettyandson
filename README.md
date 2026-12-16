@@ -12,6 +12,7 @@ Website for Chetty & Son, an Indian investment bank and financial-services group
 - Firm facts (legal name, registrations, leadership, addresses, email domain) kept in one file, `app/content/firm.ts`; pages show nothing that has not been supplied
 - Live market quotes from Yahoo Finance's public chart endpoint (no key), the original design's six tiles for each of eight cities. The Cloudflare version fetches them on the server and caches them in D1 for 15 minutes; if Yahoo fails, the last good copy is shown and marked, and prices are never estimated. The GitHub Pages copy reads `quotes.json`, refreshed every 30 minutes by `.github/workflows/quotes.yml`
 - The original design kept as written: 10px root scale, Inter, Feather icons, hover mega menu, icon cards, Global Operations clock cards and Market Snapshot tiles
+- An engraved layer taken from the firm's emblem (`public/emblem.webp`): Libre Caslon Text for the wordmark and small-capital section titles, double rules, thick-thin certificate frames (`.cert`) and guilloche line-work (`.guilloche`), on an 850px body
 - Global Operations cards for Mumbai, Bengaluru, Delhi, Singapore, Dubai and London, with live local time and exchange status, including the Singapore Exchange lunch break
 - NYSE holidays computed from the exchange's rules
 - Contact, feedback, security and subscription forms, validated on the server and stored in Cloudflare D1, with a daily job that deletes submissions after 12 months
